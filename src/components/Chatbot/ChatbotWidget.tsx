@@ -197,6 +197,15 @@ const ChatbotWidget = () => {
       const kategori      = ssGet(SS_KATEGORI);
       const regDataRaw    = ssGet(SS_REG_DATA);
 
+      // Siapkan riwayat percakapan terbaru untuk konteks multi-turn (maksimal 6 pesan terakhir)
+      const recentHistory = messages
+        .filter(m => m.text && !m.text.startsWith('Maaf, koneksi ke server'))
+        .slice(-6)
+        .map(m => ({
+          sender: m.sender,
+          text: m.text,
+        }));
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload: Record<string, any> = {
         pertanyaan:      userText,
@@ -206,6 +215,7 @@ const ChatbotWidget = () => {
         step:            step,
         pendaftaran_id:  pendaftaranId,
         kategori:        kategori,
+        history:         recentHistory,
       };
 
       // Sertakan reg_data jika sedang dalam flow registrasi aktif

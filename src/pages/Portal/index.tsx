@@ -75,6 +75,7 @@ interface PendaftaranData {
   document_status: string;
   batas_waktu_dp?: string;
   total_orang?: number;
+  catatan_verifikasi_manager?: string;
   alasan_pembatalan?: string;
   dibatalkan_pada?: string;
 }
@@ -2816,7 +2817,7 @@ const Portal = () => {
                   Perlu Perbaikan
                 </div>
                 <div style={{ fontSize: "0.85rem", color: "#b91c1c", lineHeight: 1.4 }}>
-                  <strong>Catatan:</strong> {dashData?.catatan_verifikasi_manager || "-"}
+                  <strong>Catatan:</strong> {dashData?.catatan_verifikasi_manager || dashData?.pendaftaran?.catatan_verifikasi_manager || "-"}
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "#ef4444", marginTop: 4 }}>
                   Silakan periksa dan perbaiki data dokumen atau pembayaran pada tab di bawah ini menggunakan tombol Ganti.
