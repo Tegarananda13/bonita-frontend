@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import axios from "axios";
+import { LuChartBar, LuClipboardList, LuCreditCard } from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import "./Laporan.css";
 
@@ -566,7 +567,9 @@ const Laporan = () => {
             </div>
             {data.tren_pendaftaran.length === 0 ? (
               <div className="lap-empty">
-                <div className="lap-empty-icon">📊</div>
+                <div className="lap-empty-icon">
+                  <LuChartBar size={28} strokeWidth={1.8} aria-hidden="true" />
+                </div>
                 <p>Tidak ada data tren pendaftaran pada periode ini.</p>
               </div>
             ) : (
@@ -588,7 +591,9 @@ const Laporan = () => {
             </div>
             {data.pendaftaran.length === 0 ? (
               <div className="lap-empty">
-                <div className="lap-empty-icon">📋</div>
+                <div className="lap-empty-icon">
+                  <LuClipboardList size={28} strokeWidth={1.8} aria-hidden="true" />
+                </div>
                 <p>Belum ada data pendaftaran pada periode ini.</p>
               </div>
             ) : (
@@ -634,7 +639,9 @@ const Laporan = () => {
             </div>
             {data.pembayaran.length === 0 ? (
               <div className="lap-empty">
-                <div className="lap-empty-icon">💳</div>
+                <div className="lap-empty-icon">
+                  <LuCreditCard size={28} strokeWidth={1.8} aria-hidden="true" />
+                </div>
                 <p>Belum ada transaksi pembayaran pada periode ini.</p>
               </div>
             ) : (

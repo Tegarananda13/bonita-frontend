@@ -1,5 +1,31 @@
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
+import { LuHotel, LuPlane, LuSmartphone, LuUserRoundCheck } from "react-icons/lu";
+import bonitaLogo from "../../assets/logo-bonita-official.jpg";
+import foto1 from "../../assets/Foto 1.jpg";
+import foto2 from "../../assets/Foto 2.jpg";
+import foto3 from "../../assets/Foto 3.jpg";
+import foto4 from "../../assets/Foto 4.jpg";
+import { API_BASE_URL } from "../../config/api";
 import "./Home.css";
+import {
+  LuPhone,
+  LuMessageCircle,
+  LuMail,
+  LuMapPin,
+  LuInstagram,
+} from "react-icons/lu";
+
+interface PublicTestimonial {
+  id: string;
+  rating: number;
+  komentar: string;
+  created_at: string;
+  nama_jamaah: string;
+  paket_nama?: string;
+  lokasi?: string;
+}
 
 // ── Data ───────────────────────────────────────────────────────────────────────
 
@@ -50,42 +76,62 @@ const WHY_ITEMS = [
 
 const PROCESS_STEPS = [
   { icon: "📋", num: 1, name: "Pilih Paket", sub: "Lihat paket sesuai kebutuhan" },
-  { icon: "📝", num: 2, name: "Daftar Online", sub: "Isi formulir pendaftaran" },
+  { icon: "📝", num: 2, name: "Daftar Umrah", sub: "Isi formulir pendaftaran" },
   { icon: "💳", num: 3, name: "Bayar DP", sub: "Transfer minimal Rp 5 juta" },
   { icon: "📄", num: 4, name: "Lengkapi Dokumen", sub: "Upload paspor & dokumen" },
   { icon: "🛫", num: 5, name: "Berangkat!", sub: "Perjalanan suci dimulai" },
 ];
 
-const TESTIMONIALS = [
-  {
-    text: "Alhamdulillah, perjalanan umrah bersama Bonita sangat berkesan. Pembimbing sangat sabar dan hotel pilihan sangat nyaman. Sangat direkomendasikan!",
-    name: "Ibu Siti Aminah",
-    kota: "Bandung, Jawa Barat",
-    paket: "Paket Reguler 12 Hari",
-    initial: "S",
-    stars: 5,
-  },
-  {
-    text: "Sistem digital Bonita memudahkan proses pendaftaran. Semua dokumen bisa diupload online, dan tim Bonita sangat responsif menjawab pertanyaan.",
-    name: "Bapak Ahmad Fauzi",
-    kota: "Surabaya, Jawa Timur",
-    paket: "Paket Premium 15 Hari",
-    initial: "A",
-    stars: 5,
-  },
-  {
-    text: "Ini umrah kedua kami bersama Bonita. Pelayanan semakin baik, ustadz pembimbing luar biasa, dan penginapan sangat dekat dengan Masjidil Haram.",
-    name: "Keluarga Bapak Rahmat",
-    kota: "Jakarta Selatan",
-    paket: "Paket Keluarga 14 Hari",
-    initial: "R",
-    stars: 5,
-  },
-];
-
 // ── Component ──────────────────────────────────────────────────────────────────
 
+const ABOUT_SLIDES = [foto1, foto2, foto3, foto4];
+
 const Home = () => {
+  const [aboutSlide, setAboutSlide] = useState(0);
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([]);
+  const [loadingTestimonials, setLoadingTestimonials] = useState(true);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setAboutSlide((prev) => (prev + 1) % ABOUT_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const [testimonialsError, setTestimonialsError] = useState(false);
+
+  const fetchTestimonials = useCallback(async (signal?: AbortSignal) => {
+    setLoadingTestimonials(true);
+    setTestimonialsError(false);
+    try {
+      const res = await axios.get(`${API_BASE_URL}/ulasan?limit=3&sort=rating_desc`, {
+        signal,
+      });
+      const rawList: PublicTestimonial[] = Array.isArray(res.data?.data) ? res.data.data : [];
+      const bestThree = [...rawList]
+        .sort((a, b) => {
+          const ratingDiff = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+          if (ratingDiff !== 0) return ratingDiff;
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        })
+        .slice(0, 3);
+      setTestimonials(bestThree);
+    } catch (err) {
+      if (axios.isCancel(err)) return;
+      setTestimonials([]);
+      setTestimonialsError(true);
+    } finally {
+      if (!signal?.aborted) {
+        setLoadingTestimonials(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTestimonials(controller.signal);
+    return () => controller.abort();
+  }, [fetchTestimonials]);
+
   const scrollToContact = (e: React.MouseEvent) => {
     e.preventDefault();
     document.getElementById("kontak")?.scrollIntoView({ behavior: "smooth" });
@@ -103,7 +149,7 @@ const Home = () => {
           <div className="hero-left">
             <div className="hero-badge">
               <div className="hero-badge-dot" />
-              Terpercaya Sejak 2015
+              Terpercaya Sejak 2006
             </div>
 
             <h1 className="hero-title">
@@ -131,45 +177,47 @@ const Home = () => {
 
           {/* Right */}
           <div className="hero-right">
-            <div style={{ position: "relative" }}>
-              <div className="hero-card-main">
-                <div className="hero-card-header">
-                  <div className="hero-card-icon">🕌</div>
-                  <div>
-                    <div className="hero-card-title">Bonita Umrah</div>
-                    <div className="hero-card-sub">Perjalanan Ibadah Terpercaya</div>
-                  </div>
+            <div className="hero-card-main">
+              <div className="hero-card-header">
+                <div className="hero-card-logo-wrap">
+                  <img src={bonitaLogo} alt="Logo Bonita Umrah" className="hero-card-logo" />
                 </div>
-                <div className="hero-features-grid">
-                  {[
-                    { icon: "✈️", name: "Penerbangan Langsung" },
-                    { icon: "🏨", name: "Hotel Bintang 4-5" },
-                    { icon: "👨‍🏫", name: "Pembimbing Ahli" },
-                    { icon: "📱", name: "Portal Digital" },
-                  ].map((f) => (
-                    <div className="hero-feature-item" key={f.name}>
-                      <div className="hero-feature-icon">{f.icon}</div>
-                      <div className="hero-feature-name">{f.name}</div>
+                <div>
+                  <div className="hero-card-title">Bonita Umrah</div>
+                  <div className="hero-card-sub">Perjalanan Ibadah Terpercaya</div>
+                </div>
+              </div>
+              <div className="hero-features-grid">
+                {[
+                  {
+                    Icon: LuPlane,
+                    name: "Pilihan Penerbangan",
+                    desc: "Penerbangan yang mendukung perjalanan ibadah jamaah dengan nyaman dan terencana.",
+                  },
+                  {
+                    Icon: LuHotel,
+                    name: "Akomodasi Terpilih",
+                    desc: "Hotel pilihan untuk kenyamanan selama perjalanan ibadah.",
+                  },
+                  {
+                    Icon: LuUserRoundCheck,
+                    name: "Pembimbing Ibadah",
+                    desc: "Pendampingan ibadah bersama pembimbing berpengalaman.",
+                  },
+                  {
+                    Icon: LuSmartphone,
+                    name: "Portal Jamaah Digital",
+                    desc: "Informasi pendaftaran, pembayaran, dan dokumen dalam satu portal.",
+                  },
+                ].map((f) => (
+                  <div className="hero-feature-item" key={f.name}>
+                    <div className="hero-feature-icon">
+                      <f.Icon size={20} strokeWidth={1.9} aria-hidden="true" />
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Floating badges */}
-              <div className="hero-stat-float hero-stat-float-1">
-                <div className="hero-stat-float-icon">👥</div>
-                <div>
-                  <div className="hero-stat-float-val">5.000+</div>
-                  <div className="hero-stat-float-label">Jamaah Berangkat</div>
-                </div>
-              </div>
-
-              <div className="hero-stat-float hero-stat-float-2">
-                <div className="hero-stat-float-icon">⭐</div>
-                <div>
-                  <div className="hero-stat-float-val">4.9/5.0</div>
-                  <div className="hero-stat-float-label">Rating Kepuasan</div>
-                </div>
+                    <div className="hero-feature-name">{f.name}</div>
+                    <p className="hero-feature-desc">{f.desc}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -211,15 +259,34 @@ const Home = () => {
             <div className="about-visual">
               <div className="about-img-frame">
                 <div className="about-img-inner">
-                  <div className="about-mosque-icon">🕌</div>
-                  <div className="about-img-text">
-                    "Perjalanan terbaik adalah<br />perjalanan menuju Allah"
+                  {ABOUT_SLIDES.map((src, idx) => (
+                    <img
+                      key={idx}
+                      src={src}
+                      alt={`Bonita Umrah ${idx + 1}`}
+                      className={`about-slide-img${aboutSlide === idx ? " is-active" : ""}`}
+                    />
+                  ))}
+                  <div className="about-slide-overlay" />
+                  <div className="about-slide-caption">
+                    <div className="about-img-text">
+                      "Perjalanan terbaik adalah<br />perjalanan menuju Allah"
+                    </div>
+                    <div className="about-slide-dots" role="tablist" aria-label="Slideshow foto Bonita Umrah">
+                      {ABOUT_SLIDES.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={aboutSlide === idx}
+                          aria-label={`Foto ${idx + 1}`}
+                          className={`about-slide-dot${aboutSlide === idx ? " active" : ""}`}
+                          onClick={() => setAboutSlide(idx)}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="about-year-badge">
-                <div className="year">2006</div>
-                <div className="year-label">Berdiri Sejak</div>
               </div>
             </div>
 
@@ -434,86 +501,195 @@ const Home = () => {
             </p>
           </div>
 
-          <div className="testimonial-grid">
-            {TESTIMONIALS.map((t) => (
-              <div className="testimonial-card" key={t.name}>
-                <div className="testimonial-stars">
-                  {"⭐".repeat(t.stars)}
-                </div>
-                <p className="testimonial-text">"{t.text}"</p>
-                <div className="testimonial-author">
-                  <div className="testimonial-avatar">{t.initial}</div>
-                  <div>
-                    <div className="testimonial-name">{t.name}</div>
-                    <div className="testimonial-kota">{t.kota}</div>
-                    <div className="testimonial-paket">{t.paket}</div>
+          {loadingTestimonials ? (
+            <div className="testimonial-grid" aria-busy="true" aria-label="Memuat ulasan jamaah">
+              {[0, 1, 2].map((idx) => (
+                <div className="testimonial-card testimonial-card-skeleton" key={idx}>
+                  <div className="testimonial-skel-line" style={{ width: "110px", height: "14px", marginBottom: "1.15rem" }} />
+                  <div className="testimonial-skel-line" style={{ width: "100%", height: "12px", marginBottom: "0.6rem" }} />
+                  <div className="testimonial-skel-line" style={{ width: "92%", height: "12px", marginBottom: "0.6rem" }} />
+                  <div className="testimonial-skel-line" style={{ width: "70%", height: "12px", marginBottom: "1.5rem" }} />
+                  <div className="testimonial-author">
+                    <div className="testimonial-skel-circle" />
+                    <div style={{ flex: 1 }}>
+                      <div className="testimonial-skel-line" style={{ width: "55%", height: "13px", marginBottom: "0.45rem" }} />
+                      <div className="testimonial-skel-line" style={{ width: "40%", height: "10px" }} />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : testimonialsError ? (
+            <div className="testimonial-state-card" role="status">
+              <div className="testimonial-state-icon">⚠️</div>
+              <div className="testimonial-state-title">Ulasan Belum Dapat Dimuat</div>
+              <p className="testimonial-state-desc">
+                Terjadi kendala saat mengambil ulasan jamaah dari server. Anda tetap dapat melanjutkan menelusuri halaman ini atau mencoba memuat ulang.
+              </p>
+              <button
+                type="button"
+                className="testimonial-state-btn"
+                onClick={() => fetchTestimonials()}
+              >
+                ↻ Coba Lagi
+              </button>
+            </div>
+          ) : testimonials.length === 0 ? (
+            <div className="testimonial-state-card">
+              <div className="testimonial-state-icon">🕌</div>
+              <div className="testimonial-state-title">Belum Ada Ulasan Jamaah</div>
+              <p className="testimonial-state-desc">
+                Ulasan terbaik dari para jamaah yang telah menunaikan ibadah umrah bersama Bonita akan segera tampil di sini.
+              </p>
+              <Link to="/ulasan" className="testimonial-state-btn">
+                Lihat Halaman Ulasan →
+              </Link>
+            </div>
+          ) : (
+            <div
+              className={`testimonial-grid${
+                testimonials.length === 1
+                  ? " testimonial-grid--single"
+                  : testimonials.length === 2
+                  ? " testimonial-grid--double"
+                  : ""
+              }`}
+            >
+              {testimonials.map((t) => {
+                const stars = Math.max(0, Math.min(5, Math.round(Number(t.rating) || 0)));
+                const nama = t.nama_jamaah?.trim() || "Jamaah Bonita Umroh";
+                const initial = nama.charAt(0).toUpperCase();
+                const lokasi = t.lokasi?.trim();
+                const paket = t.paket_nama?.trim();
+                const komentar = t.komentar?.trim();
+
+                return (
+                  <div className="testimonial-card" key={t.id}>
+                    <div className="testimonial-stars" aria-label={`Rating ${stars} dari 5`}>
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <span
+                          key={s}
+                          className={s <= stars ? undefined : "testimonial-star-muted"}
+                        >
+                          ★
+                        </span>
+                      ))}
+                    </div>
+                    <p className="testimonial-text">
+                      {komentar ? `“${komentar}”` : "“Ulasan tanpa keterangan.”"}
+                    </p>
+                    <div className="testimonial-author">
+                      <div className="testimonial-avatar">{initial}</div>
+                      <div>
+                        <div className="testimonial-name">{nama}</div>
+                        {lokasi && <div className="testimonial-kota">{lokasi}</div>}
+                        {paket && <div className="testimonial-paket">{paket}</div>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ════════════════════════════════════════
-          8. KONTAK
-         ════════════════════════════════════════ */}
-      <section className="contact-section" id="kontak">
-        <div className="section-container">
-          <div className="contact-grid">
-            {/* Left — Info */}
-            <div className="contact-left">
-              <div className="section-tag">📞 Kontak</div>
-              <h2 className="contact-title">Siap Membantu<br />Perjalanan Anda</h2>
-              <p className="contact-desc">
-                Tim kami siap melayani Anda dari Senin–Sabtu, pukul 08.00–17.00 WIB.
-                Jangan ragu untuk menghubungi kami untuk konsultasi gratis.
-              </p>
+   {/* ════════════════════════════════════════
+    8. KONTAK
+   ════════════════════════════════════════ */}
+<section className="contact-section" id="kontak">
+  <div className="section-container">
+    <div className="contact-grid">
+      {/* Left — Info */}
+      <div className="contact-left">
+        <div
+          className="section-tag"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.4rem",
+          }}
+        >
+          <LuPhone size={15} strokeWidth={2} />
+          Kontak
+        </div>
 
-              <div className="contact-info-list">
-                <a
-                  href="https://wa.me/6281234567890"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-info-item"
-                >
-                  <div className="contact-info-icon contact-info-icon-wa">💬</div>
-                  <div>
-                    <div className="contact-info-label">WhatsApp</div>
-                    <div className="contact-info-val">+62 823-1888-3430</div>
-                  </div>
-                </a>
+        <h2 className="contact-title">
+          Siap Membantu<br />Perjalanan Anda
+        </h2>
 
-                <a href="mailto:info@bonitaumrah.com" className="contact-info-item">
-                  <div className="contact-info-icon contact-info-icon-email">✉️</div>
-                  <div>
-                    <div className="contact-info-label">Email</div>
-                    <div className="contact-info-val">info@bonitaumrah.com</div>
-                  </div>
-                </a>
+        <p className="contact-desc">
+          Tim kami siap melayani Anda dari Senin–Sabtu, pukul 08.00–17.00 WIB.
+          Jangan ragu untuk menghubungi kami untuk konsultasi gratis.
+        </p>
 
-                <div className="contact-info-item" style={{ cursor: "default" }}>
-                  <div className="contact-info-icon contact-info-icon-loc">📍</div>
-                  <div>
-                    <div className="contact-info-label">Alamat Kantor</div>
-                    <div className="contact-info-val">Jalan Raya Kapeh Panji.49b, Jambu Air, Kec. Banuhampu, Kabupaten Agam, Sumatera Barat 26181</div>
-                  </div>
-                </div>
+        <div className="contact-info-list">
+          {/* WhatsApp */}
+          <a
+            href="https://wa.me/6281234567890"
+            target="_blank"
+            rel="noreferrer"
+            className="contact-info-item"
+          >
+            <div className="contact-info-icon contact-info-icon-wa">
+              <LuMessageCircle size={22} strokeWidth={1.8} />
+            </div>
+            <div>
+              <div className="contact-info-label">WhatsApp</div>
+              <div className="contact-info-val">+62 823-1888-3430</div>
+            </div>
+          </a>
 
-                <a
-                  href="https://www.instagram.com/bonitaumrahbukittinggi?igsh=MXZnazd0NDRvNm01Mg=="
-                  target="_blank"
-                  rel="noreferrer"
-                  className="contact-info-item"
-                >
-                  <div className="contact-info-icon contact-info-icon-ig">📸</div>
-                  <div>
-                    <div className="contact-info-label">Instagram</div>
-                    <div className="contact-info-val">bonitaumrahbukittinggi</div>
-                  </div>
-                </a>
+          {/* Email */}
+          <a
+            href="mailto:info@bonitaumrah.com"
+            className="contact-info-item"
+          >
+            <div className="contact-info-icon contact-info-icon-email">
+              <LuMail size={22} strokeWidth={1.8} />
+            </div>
+            <div>
+              <div className="contact-info-label">Email</div>
+              <div className="contact-info-val">info@bonitaumrah.com</div>
+            </div>
+          </a>
+
+          {/* Alamat Kantor */}
+          <div
+            className="contact-info-item"
+            style={{ cursor: "default" }}
+          >
+            <div className="contact-info-icon contact-info-icon-loc">
+              <LuMapPin size={22} strokeWidth={1.8} />
+            </div>
+            <div>
+              <div className="contact-info-label">Alamat Kantor</div>
+              <div className="contact-info-val">
+                Jalan Raya Kapeh Panji.49b, Jambu Air, Kec. Banuhampu,
+                Kabupaten Agam, Sumatera Barat 26181
               </div>
             </div>
+          </div>
+
+          {/* Instagram */}
+          <a
+            href="https://www.instagram.com/bonitaumrahbukittinggi?igsh=MXZnazd0NDRvNm01Mg=="
+            target="_blank"
+            rel="noreferrer"
+            className="contact-info-item"
+          >
+            <div className="contact-info-icon contact-info-icon-ig">
+              <LuInstagram size={22} strokeWidth={1.8} />
+            </div>
+            <div>
+              <div className="contact-info-label">Instagram</div>
+              <div className="contact-info-val">
+                bonitaumrahbukittinggi
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
 
             {/* Right — CTA Card */}
             <div>
@@ -549,9 +725,8 @@ const Home = () => {
                   🕐 Jam Operasional
                 </div>
                 {[
-                  { hari: "Senin – Jumat", jam: "08.00 – 17.00 WIB" },
-                  { hari: "Sabtu", jam: "08.00 – 15.00 WIB" },
-                  { hari: "Minggu & Libur", jam: "Tutup" },
+                  { hari: "Senin – Sabtu", jam: "08.00 – 17.00 WIB" },
+                  { hari: "Minggu", jam: "09.00 – 16.00 WIB" },
                 ].map((h) => (
                   <div key={h.hari} style={{
                     display: "flex", justifyContent: "space-between",

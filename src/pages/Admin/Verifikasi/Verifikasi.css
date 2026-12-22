@@ -1493,3 +1493,246 @@
   color: #d97706;
 }
 
+
+/* ── Permintaan Perbaikan Spesifik Modal & Riwayat ── */
+.verif-note-modal-large {
+  max-width: 680px;
+  width: 95vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.verif-note-modal-body {
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+  max-height: calc(88vh - 170px);
+}
+
+.verif-picker-group {
+  margin-bottom: 1.25rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.verif-picker-group-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.verif-picker-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.verif-picker-item-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  transition: all 0.15s ease;
+}
+
+.verif-picker-item-card.selected {
+  border-color: #f59e0b;
+  background: #fffdfa;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+}
+
+.verif-picker-item-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.verif-picker-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+.verif-picker-item-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.verif-picker-item-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.verif-picker-item-meta {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-left: 0.5rem;
+}
+
+.verif-picker-reason-wrap {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed #fcd34d;
+}
+
+.verif-picker-reason-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b45309;
+  margin-bottom: 0.3rem;
+}
+
+.verif-picker-reason-input {
+  width: 100%;
+  border: 1.5px solid #fbbf24;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 55px;
+  box-sizing: border-box;
+  outline: none;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.verif-picker-reason-input:focus {
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+  background: #ffffff;
+}
+
+/* ── Riwayat Permintaan Perbaikan Card ── */
+.verif-history-section {
+  margin-top: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.verif-history-header {
+  background: #f8fafc;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.verif-history-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.verif-history-card {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.verif-history-card:last-child {
+  border-bottom: none;
+}
+
+.verif-history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.verif-history-meta {
+  font-size: 0.8rem;
+  color: #64748b;
+  display: flex;
+  gap: 0.85rem;
+}
+
+.verif-history-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.verif-badge-menunggu {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.verif-badge-sudah {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.verif-badge-selesai {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.verif-history-note {
+  font-size: 0.82rem;
+  color: #475569;
+  background: #f8fafc;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.65rem;
+  font-style: italic;
+}
+
+.verif-history-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.verif-history-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.verif-history-item-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.verif-history-item-alasan {
+  font-size: 0.78rem;
+  color: #b45309;
+  margin-top: 0.2rem;
+}
+
+.verif-history-item-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}

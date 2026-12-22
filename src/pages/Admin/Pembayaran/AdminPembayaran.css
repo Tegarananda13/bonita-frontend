@@ -84,7 +84,20 @@
   box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }
 
-.verify-stat-icon { font-size: 1.5rem; }
+.verify-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  color: #1a6b43;
+  flex-shrink: 0;
+}
+.verify-stat-amber { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+.verify-stat-green { background: #f0fdf4; border-color: #bbf7d0; color: #16a34a; }
 .verify-stat-val { font-size: 1.25rem; font-weight: 800; color: #0f172a; line-height: 1; }
 .verify-stat-label { font-size: 0.72rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
@@ -182,7 +195,18 @@
 
 /* Empty */
 .verify-empty { text-align: center; padding: 3rem; color: #94a3b8; font-size: 0.875rem; }
-.verify-empty div { font-size: 2rem; margin-bottom: 0.5rem; }
+.verify-empty-icon-wrap {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 0.75rem;
+  border-radius: 16px;
+  background: #ecfdf5;
+  border: 1px solid #d1fae5;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 /* Skeleton */
 .skel-row { display: flex; align-items: center; gap: 1rem; padding: 0.875rem 1.25rem; }
@@ -205,7 +229,7 @@
   inset: 0;
   background: rgba(0,0,0,0.55);
   backdrop-filter: blur(4px);
-  z-index: 200;
+  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -216,6 +240,8 @@
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .verify-modal {
+  position: relative;
+  z-index: 10001;
   background: #fff;
   border-radius: 20px;
   max-width: 480px;

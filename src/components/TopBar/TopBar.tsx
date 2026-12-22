@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FiMenu, FiX } from 'react-icons/fi';
-import bonitaLogo from '../../assets/logo-bonita.jpg';
+import bonitaLogo from '../../assets/logo-bonita-official.jpg';
 import './TopBar.css';
 
 const TopBar = () => {

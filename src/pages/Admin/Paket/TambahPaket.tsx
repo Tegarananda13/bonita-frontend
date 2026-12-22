@@ -1,6 +1,21 @@
 import { useState, useRef, useEffect, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  LuBuilding2,
+  LuCamera,
+  LuCircleCheck,
+  LuCircleX,
+  LuLightbulb,
+  LuLuggage,
+  LuPlus,
+  LuRocket,
+  LuSparkles,
+  LuStar,
+  LuTrash2,
+  LuTriangleAlert,
+  LuX,
+} from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import "./TambahPaket.css";
 
@@ -457,7 +472,9 @@ const TambahPaket = () => {
           <div className="tp-card">
             <div className="tp-card-header">
               <div className="tp-card-title">
-                <span className="tp-card-icon">🕌</span>
+                <span className="tp-card-icon">
+                  <LuBuilding2 size={18} strokeWidth={2} aria-hidden="true" />
+                </span>
                 <span>Informasi Paket</span>
               </div>
             </div>
@@ -627,8 +644,10 @@ const TambahPaket = () => {
           <div className="tp-card">
             <div className="tp-card-header">
               <div className="tp-card-title">
-                <span className="tp-card-icon">📸</span>
-                <span>Foto & Dokumentasi Paket</span>
+                <span className="tp-card-icon">
+                  <LuCamera size={18} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span>Foto &amp; Dokumentasi Paket</span>
               </div>
               <span style={{ fontSize: "0.775rem", color: "#64748b", fontWeight: 600 }}>
                 {newFotos.length} Foto Dipilih
@@ -678,8 +697,9 @@ const TambahPaket = () => {
                   <div key={idx} className={`tp-foto-card ${nf.isUtama ? "is-utama" : ""}`}>
                     <img src={nf.preview} alt={`Foto paket ${idx + 1}`} />
                     {nf.isUtama && (
-                      <span className="tp-foto-badge-utama">
-                        ★ Cover Utama
+                      <span className="tp-foto-badge-utama" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuStar size={11} fill="currentColor" aria-hidden="true" />
+                        <span>Cover Utama</span>
                       </span>
                     )}
                     <div className="tp-foto-actions">
@@ -690,8 +710,10 @@ const TambahPaket = () => {
                           onClick={() => setNewFotoUtama(idx)}
                           title="Jadikan Foto Utama"
                           disabled={submitting}
+                          style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
                         >
-                          ★ Jadikan Utama
+                          <LuStar size={12} aria-hidden="true" />
+                          <span>Jadikan Utama</span>
                         </button>
                       ) : <span />}
                       <button
@@ -700,8 +722,10 @@ const TambahPaket = () => {
                         onClick={() => removeNewFoto(idx)}
                         title="Hapus Foto"
                         disabled={submitting}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
                       >
-                        🗑 Hapus
+                        <LuTrash2 size={12} aria-hidden="true" />
+                        <span>Hapus</span>
                       </button>
                     </div>
                   </div>
@@ -714,7 +738,9 @@ const TambahPaket = () => {
           <div className="tp-card">
             <div className="tp-card-header">
               <div className="tp-card-title">
-                <span className="tp-card-icon">✨</span>
+                <span className="tp-card-icon">
+                  <LuSparkles size={18} strokeWidth={2} aria-hidden="true" />
+                </span>
                 <span>Fasilitas Paket</span>
               </div>
               <span style={{ fontSize: "0.775rem", color: "#64748b", fontWeight: 600 }}>
@@ -728,7 +754,9 @@ const TambahPaket = () => {
             {/* List Added Facilities */}
             {fasilitasInput.length === 0 ? (
               <div className="tp-empty-fasilitas">
-                <div className="tp-empty-icon">🧳</div>
+                <div className="tp-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+                  <LuLuggage size={32} strokeWidth={1.75} aria-hidden="true" />
+                </div>
                 <div className="tp-empty-title">Belum Ada Fasilitas Ditambahkan</div>
                 <div className="tp-empty-desc">
                   Tambahkan fasilitas seperti Hotel Bintang 5 di Makkah & Madinah, Tiket Pesawat Saudia PP, atau Bus AC Executive agar informasi paket lebih menarik dan lengkap bagi calon jamaah.
@@ -752,8 +780,10 @@ const TambahPaket = () => {
                         onClick={() => handleRemoveFasilitas(i)}
                         disabled={submitting}
                         title="Hapus fasilitas ini"
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
                       >
-                        🗑 Hapus
+                        <LuTrash2 size={13} aria-hidden="true" />
+                        <span>Hapus</span>
                       </button>
                     </div>
 
@@ -774,8 +804,9 @@ const TambahPaket = () => {
 
             {/* Box Form Tambah Fasilitas */}
             <div className="tp-add-fas-box">
-              <div className="tp-add-fas-box-title">
-                <span>➕</span> Tambah Fasilitas Baru
+              <div className="tp-add-fas-box-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuPlus size={15} strokeWidth={2.4} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Tambah Fasilitas Baru</span>
               </div>
 
               <div className="tp-add-fas-inputs">
@@ -828,8 +859,9 @@ const TambahPaket = () => {
                       className="tp-draft-foto-del"
                       onClick={() => handleRemoveFasDraftFoto(idx)}
                       disabled={submitting}
+                      aria-label="Hapus foto draft"
                     >
-                      ✕
+                      <LuX size={11} strokeWidth={2.5} aria-hidden="true" />
                     </button>
                   </div>
                 ))}
@@ -855,7 +887,10 @@ const TambahPaket = () => {
               </div>
 
               {fasError && (
-                <div style={{ fontSize: "0.8rem", color: "#dc2626" }}>❌ {fasError}</div>
+                <div style={{ fontSize: "0.8rem", color: "#dc2626", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuCircleX size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{fasError}</span>
+                </div>
               )}
 
               <button
@@ -873,7 +908,10 @@ const TambahPaket = () => {
           <div className="tp-sticky-footer">
             <div className="tp-footer-info">
               {isDirty ? (
-                <span>⚠️ Ada perubahan belum disimpan</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuTriangleAlert size={14} strokeWidth={2} style={{ color: "#d97706" }} aria-hidden="true" />
+                  <span>Ada perubahan belum disimpan</span>
+                </span>
               ) : (
                 <span>Formulir siap diisi</span>
               )}
@@ -894,9 +932,10 @@ const TambahPaket = () => {
                     <span>Menyimpan Paket...</span>
                   </>
                 ) : (
-                  <>
-                    <span>✅ Simpan & Terbitkan Paket</span>
-                  </>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuCircleCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Simpan &amp; Terbitkan Paket</span>
+                  </span>
                 )}
               </button>
             </div>
@@ -959,8 +998,9 @@ const TambahPaket = () => {
 
           {/* Guide Card */}
           <div className="tp-info-card">
-            <div className="tp-info-title">
-              <span>💡</span> Standar Pengisian Paket
+            <div className="tp-info-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuLightbulb size={15} strokeWidth={2.2} style={{ color: "#d97706" }} aria-hidden="true" />
+              <span>Standar Pengisian Paket</span>
             </div>
             <ul className="tp-info-list">
               <li><strong>Foto Utama:</strong> Foto yang ditandai bintang akan dijadikan cover di katalog publik Bonita Umrah.</li>
@@ -972,8 +1012,9 @@ const TambahPaket = () => {
 
           {/* Flow Card */}
           <div className="tp-info-card">
-            <div className="tp-info-title">
-              <span>🚀</span> Alur Penerbitan
+            <div className="tp-info-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuRocket size={15} strokeWidth={2.2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+              <span>Alur Penerbitan</span>
             </div>
             {[
               "Lengkapi rincian informasi paket",
@@ -994,7 +1035,9 @@ const TambahPaket = () => {
       {confirmModalOpen && (
         <div className="tp-confirm-overlay" onClick={() => setConfirmModalOpen(false)}>
           <div className="tp-confirm-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="tp-confirm-icon">⚠️</div>
+            <div className="tp-confirm-icon" style={{ display: "flex", justifyContent: "center", color: "#d97706" }}>
+              <LuTriangleAlert size={36} strokeWidth={1.85} aria-hidden="true" />
+            </div>
             <div className="tp-confirm-title">Batalkan Tambah Paket?</div>
             <div className="tp-confirm-desc">
               Data formulir yang sudah Anda masukkan belum disimpan. Jika Anda meninggalkan halaman ini sekarang, semua perubahan akan hilang.

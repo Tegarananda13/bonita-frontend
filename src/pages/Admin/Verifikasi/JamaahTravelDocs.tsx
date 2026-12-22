@@ -1,14 +1,18 @@
 import { useState, useRef, type ChangeEvent, type DragEvent } from "react";
 import axios from "axios";
 import {
-  LuEye,
-  LuUpload,
-  LuTrash2,
-  LuRefreshCw,
+  LuBookOpen,
   LuCheck,
-  LuX,
+  LuEye,
   LuFileText,
+  LuHourglass,
+  LuPlane,
+  LuRefreshCw,
+  LuSmartphone,
   LuSparkles,
+  LuTrash2,
+  LuUpload,
+  LuX,
 } from "react-icons/lu";
 import { useToast } from "../../../context/ToastContext";
 
@@ -41,7 +45,7 @@ interface TravelTypeConfig {
   label: string;
   subtitle: string;
   tag: string;
-  icon: string;
+  Icon: typeof LuPlane;
   cardClass: string;
 }
 
@@ -51,7 +55,7 @@ const TRAVEL_CONFIGS: TravelTypeConfig[] = [
     label: "Visa Saudi",
     subtitle: "Visa Masuk Resmi Arab Saudi (KSA)",
     tag: "Entry Visa",
-    icon: "🛂",
+    Icon: LuBookOpen,
     cardClass: "travel-card-visa",
   },
   {
@@ -59,7 +63,7 @@ const TRAVEL_CONFIGS: TravelTypeConfig[] = [
     label: "Tiket Pesawat",
     subtitle: "E-Ticket Penerbangan PP Tanah Suci",
     tag: "Flight Ticket",
-    icon: "✈️",
+    Icon: LuPlane,
     cardClass: "travel-card-tiket",
   },
   {
@@ -67,7 +71,7 @@ const TRAVEL_CONFIGS: TravelTypeConfig[] = [
     label: "Kartu Nusuk",
     subtitle: "Tasreeh Ibadah Umrah & Raudhah",
     tag: "Smart Permit",
-    icon: "📱",
+    Icon: LuSmartphone,
     cardClass: "travel-card-nusuk",
   },
 ];
@@ -201,7 +205,7 @@ export default function JamaahTravelDocs({
         }
       );
 
-      showToast("success", `✓ Dokumen ${docLabel} berhasil diunggah.`);
+      showToast("success", `Dokumen ${docLabel} berhasil diunggah.`);
       setSelectedFiles((prev) => ({ ...prev, [key]: null }));
       setReplacingKey(null);
       await onRefresh();
@@ -241,7 +245,7 @@ export default function JamaahTravelDocs({
       <div className="verif-travel-header">
         <div className="verif-travel-header-left">
           <div className="verif-travel-header-icon" title="Dokumen Perjalanan">
-            ✈️
+            <LuPlane size={20} strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
             <div className="verif-travel-header-title">
@@ -263,8 +267,9 @@ export default function JamaahTravelDocs({
               3/3 Lengkap — Siap Terbang
             </span>
           ) : uploadedCount > 0 ? (
-            <span className="verif-travel-status-pill in-progress">
-              ⏳ {uploadedCount}/{TRAVEL_CONFIGS.length} Dokumen Terbit
+            <span className="verif-travel-status-pill in-progress" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuHourglass size={12} strokeWidth={2} aria-hidden="true" />
+              <span>{uploadedCount}/{TRAVEL_CONFIGS.length} Dokumen Terbit</span>
             </span>
           ) : (
             <span className="verif-travel-status-pill empty">
@@ -321,7 +326,9 @@ export default function JamaahTravelDocs({
               {/* Card Top: Icon, Label, Badge */}
               <div className="verif-travel-card-top">
                 <div className="verif-travel-type-info">
-                  <div className="verif-travel-icon-box">{cfg.icon}</div>
+                  <div className="verif-travel-icon-box">
+                    <cfg.Icon size={18} strokeWidth={2} aria-hidden="true" />
+                  </div>
                   <div>
                     <div className="verif-travel-type-name">{cfg.label}</div>
                     <div className="verif-travel-type-desc">{cfg.subtitle}</div>

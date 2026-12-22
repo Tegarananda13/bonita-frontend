@@ -44,10 +44,12 @@
 }
 
 .topbar-logo-img {
-  height: 42px;
-  width: 42px;
-  border-radius: 10px;
-  object-fit: cover;
+  height: 40px;
+  width: auto;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 3px 6px;
+  object-fit: contain;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   border: 1px solid rgba(0, 0, 0, 0.08);
   flex-shrink: 0;
@@ -56,10 +58,11 @@
 .topbar-logo-text {
   display: inline-flex;
   align-items: baseline;
+  color: #1a6b43;
 }
 
 .topbar-logo-text span {
-  color: #1a6b43;
+  color: #000000;
 }
 
 .topbar.scrolled .topbar-logo {
@@ -174,8 +177,9 @@
   }
 
   .topbar-logo-img {
-    height: 36px;
-    width: 36px;
-    border-radius: 8px;
+    height: 34px;
+    width: auto;
+    border-radius: 6px;
+    padding: 2px 5px;
   }
 }

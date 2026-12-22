@@ -1,5 +1,30 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { LuEye, LuCheck, LuTriangleAlert, LuX } from "react-icons/lu";
+import {
+  LuBookOpen,
+  LuCalendarDays,
+  LuCheck,
+  LuCircleCheck,
+  LuClipboardList,
+  LuCreditCard,
+  LuEye,
+  LuFileText,
+  LuFolderOpen,
+  LuHourglass,
+  LuIdCard,
+  LuImage,
+  LuLock,
+  LuPartyPopper,
+  LuPlane,
+  LuRefreshCw,
+  LuScrollText,
+  LuSearch,
+  LuSparkles,
+  LuSyringe,
+  LuTriangleAlert,
+  LuUserRound,
+  LuUsers,
+  LuX,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
@@ -75,6 +100,35 @@ interface PayItem {
   bukti_pembayaran?: string;
 }
 
+export interface DetailPerbaikanItem {
+  id: string;
+  permintaan_perbaikan_id: string;
+  nomor_pendaftaran: string;
+  kategori: string;
+  target_id?: string;
+  jenis_dokumen?: string;
+  nama_item: string;
+  alasan: string;
+  status: string;
+  diperbaiki_pada?: string;
+  diverifikasi_pada?: string;
+  diverifikasi_oleh?: string;
+  created_at: string;
+}
+
+export interface PermintaanPerbaikanData {
+  id: string;
+  nomor_pendaftaran: string;
+  nomor_invoice?: string;
+  catatan?: string;
+  status: string;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+  manager?: { id: string; nama: string };
+  detail?: DetailPerbaikanItem[];
+}
+
 interface DetailVerifikasiData {
   pendaftaran: {
     nomor_pendaftaran: string;
@@ -103,6 +157,8 @@ interface DetailVerifikasiData {
   };
   jamaah: JamaahDetail[];
   pembayaran: PayItem[];
+  perbaikan_aktif?: PermintaanPerbaikanData | null;
+  riwayat_perbaikan?: PermintaanPerbaikanData[];
 }
 
 const fmtDate = (d?: string) => {
@@ -127,18 +183,26 @@ const fmtDateTime = (d?: string) => {
 
 const fmtRupiah = (n?: number) => "Rp " + (n ?? 0).toLocaleString("id-ID");
 
-const JENIS_ICON_MAP: Record<string, string> = {
-  paspor: "🛂",
-  ktp: "🪪",
-  kartu_keluarga: "👨‍👩‍👧",
-  akta_lahir: "📜",
-  akte_lahir: "📜",
-  vaksin: "💉",
-  pas_foto: "🖼️",
-  foto: "🖼️",
-  lainnya: "📄",
+const DocTypeIcon = ({ jenis, size = 14 }: { jenis?: string; size?: number }) => {
+  switch ((jenis || "").toLowerCase()) {
+    case "paspor":
+      return <LuBookOpen size={size} strokeWidth={2} aria-hidden="true" />;
+    case "ktp":
+      return <LuIdCard size={size} strokeWidth={2} aria-hidden="true" />;
+    case "kartu_keluarga":
+      return <LuUsers size={size} strokeWidth={2} aria-hidden="true" />;
+    case "akta_lahir":
+    case "akte_lahir":
+      return <LuScrollText size={size} strokeWidth={2} aria-hidden="true" />;
+    case "vaksin":
+      return <LuSyringe size={size} strokeWidth={2} aria-hidden="true" />;
+    case "pas_foto":
+    case "foto":
+      return <LuImage size={size} strokeWidth={2} aria-hidden="true" />;
+    default:
+      return <LuFileText size={size} strokeWidth={2} aria-hidden="true" />;
+  }
 };
-const getDocIcon = (jenis: string) => JENIS_ICON_MAP[jenis?.toLowerCase()] ?? "📄";
 
 const JENIS_LABEL_MAP: Record<string, string> = {
   paspor: "Paspor",
@@ -238,7 +302,9 @@ export default function VerifikasiManager() {
           onClick={() => handleTabChange("menunggu_verifikasi_manager")}
           title="Klik untuk membuka tab Menunggu Verifikasi"
         >
-          <div className="verif-stat-icon stat-icon-amber">⏳</div>
+          <div className="verif-stat-icon stat-icon-amber">
+            <LuHourglass size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="verif-stat-info">
             <span className="verif-stat-label">Menunggu Verifikasi</span>
             <span className="verif-stat-val">{badges.menunggu_verifikasi}</span>
@@ -251,7 +317,9 @@ export default function VerifikasiManager() {
           onClick={() => handleTabChange("siap_berangkat")}
           title="Klik untuk membuka tab Sudah Diverifikasi"
         >
-          <div className="verif-stat-icon stat-icon-emerald">✅</div>
+          <div className="verif-stat-icon stat-icon-emerald">
+            <LuCircleCheck size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="verif-stat-info">
             <span className="verif-stat-label">Sudah Diverifikasi</span>
             <span className="verif-stat-val">{badges.siap_berangkat}</span>
@@ -264,7 +332,9 @@ export default function VerifikasiManager() {
           onClick={() => handleTabChange("perlu_perbaikan")}
           title="Klik untuk membuka tab Perlu Perbaikan"
         >
-          <div className="verif-stat-icon stat-icon-rose">⚠️</div>
+          <div className="verif-stat-icon stat-icon-rose">
+            <LuTriangleAlert size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="verif-stat-info">
             <span className="verif-stat-label">Perlu Perbaikan</span>
             <span className="verif-stat-val">{badges.perlu_perbaikan}</span>
@@ -281,7 +351,8 @@ export default function VerifikasiManager() {
             className={`verif-tab ${activeTab === "menunggu_verifikasi_manager" ? "active" : ""}`}
             onClick={() => handleTabChange("menunggu_verifikasi_manager")}
           >
-            <span>⏳</span> Menunggu Verifikasi
+            <LuHourglass size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Menunggu Verifikasi</span>
             <span className="verif-tab-badge badge-amber">{badges.menunggu_verifikasi}</span>
           </button>
           <button
@@ -289,7 +360,8 @@ export default function VerifikasiManager() {
             className={`verif-tab ${activeTab === "siap_berangkat" ? "active" : ""}`}
             onClick={() => handleTabChange("siap_berangkat")}
           >
-            <span>✅</span> Sudah Diverifikasi
+            <LuCircleCheck size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Sudah Diverifikasi</span>
             <span className="verif-tab-badge badge-emerald">{badges.siap_berangkat}</span>
           </button>
           <button
@@ -297,7 +369,8 @@ export default function VerifikasiManager() {
             className={`verif-tab ${activeTab === "perlu_perbaikan" ? "active" : ""}`}
             onClick={() => handleTabChange("perlu_perbaikan")}
           >
-            <span>⚠️</span> Perlu Perbaikan
+            <LuTriangleAlert size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Perlu Perbaikan</span>
             <span className="verif-tab-badge badge-rose">{badges.perlu_perbaikan}</span>
           </button>
         </div>
@@ -309,22 +382,27 @@ export default function VerifikasiManager() {
           <div className="verifikasi-card-title">
             {activeTab === "menunggu_verifikasi_manager" && (
               <>
-                <span>⏳</span> Antrean Menunggu Verifikasi ({filteredQueue.length})
+                <LuHourglass size={16} strokeWidth={2} style={{ color: "#d97706" }} aria-hidden="true" />
+                <span>Antrean Menunggu Verifikasi ({filteredQueue.length})</span>
               </>
             )}
             {activeTab === "siap_berangkat" && (
               <>
-                <span>✅</span> Pendaftaran Sudah Diverifikasi ({filteredQueue.length})
+                <LuCircleCheck size={16} strokeWidth={2} style={{ color: "#059669" }} aria-hidden="true" />
+                <span>Pendaftaran Sudah Diverifikasi ({filteredQueue.length})</span>
               </>
             )}
             {activeTab === "perlu_perbaikan" && (
               <>
-                <span>⚠️</span> Pendaftaran Perlu Perbaikan ({filteredQueue.length})
+                <LuTriangleAlert size={16} strokeWidth={2} style={{ color: "#e11d48" }} aria-hidden="true" />
+                <span>Pendaftaran Perlu Perbaikan ({filteredQueue.length})</span>
               </>
             )}
           </div>
           <div className="verifikasi-search-wrap">
-            <span className="verifikasi-search-icon">🔍</span>
+            <span className="verifikasi-search-icon" style={{ display: "inline-flex", alignItems: "center" }}>
+              <LuSearch size={15} strokeWidth={2} aria-hidden="true" />
+            </span>
             <input
               type="text"
               className="verifikasi-search-input"
@@ -344,7 +422,9 @@ export default function VerifikasiManager() {
           <div className="verifikasi-empty">
             {activeTab === "menunggu_verifikasi_manager" && (
               <>
-                <div className="verifikasi-empty-icon">🎉</div>
+                <div className="verifikasi-empty-icon">
+                  <LuPartyPopper size={30} strokeWidth={1.75} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                </div>
                 <h3>Semua Pendaftaran Telah Diverifikasi</h3>
                 <p>
                   Tidak ada pendaftaran yang sedang menunggu verifikasi Administration Manager saat ini.
@@ -353,7 +433,9 @@ export default function VerifikasiManager() {
             )}
             {activeTab === "siap_berangkat" && (
               <>
-                <div className="verifikasi-empty-icon">📂</div>
+                <div className="verifikasi-empty-icon">
+                  <LuFolderOpen size={30} strokeWidth={1.75} style={{ color: "#64748b" }} aria-hidden="true" />
+                </div>
                 <h3>Belum Ada Pendaftaran Yang Diverifikasi</h3>
                 <p>
                   Pendaftaran yang telah Anda setujui dan sahkan akan muncul dan tercatat di sini.
@@ -362,7 +444,9 @@ export default function VerifikasiManager() {
             )}
             {activeTab === "perlu_perbaikan" && (
               <>
-                <div className="verifikasi-empty-icon">✨</div>
+                <div className="verifikasi-empty-icon">
+                  <LuSparkles size={30} strokeWidth={1.75} style={{ color: "#059669" }} aria-hidden="true" />
+                </div>
                 <h3>Tidak Ada Pendaftaran Dalam Perbaikan</h3>
                 <p>
                   Semua berkas berjalan lancar. Belum ada pendaftaran yang dikembalikan ke Admin untuk perbaikan.
@@ -426,8 +510,9 @@ export default function VerifikasiManager() {
                           {item.total_jamaah > 1 ? `Grup ${item.nama_customer}` : item.nama_customer}
                         </span>
                         {item.total_jamaah > 1 && (
-                          <span className="verifikasi-customer-badge">
-                            👥 {item.total_jamaah} Jamaah (Grup)
+                          <span className="verifikasi-customer-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <LuUsers size={12} strokeWidth={2.2} aria-hidden="true" />
+                            <span>{item.total_jamaah} Jamaah (Grup)</span>
                           </span>
                         )}
                       </div>
@@ -435,8 +520,9 @@ export default function VerifikasiManager() {
                     <td>
                       <div>
                         <div style={{ fontWeight: 600 }}>{item.paket}</div>
-                        <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
-                          🛫 {fmtDate(item.tanggal_berangkat)}
+                        <div style={{ fontSize: "0.75rem", color: "#64748b", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                          <LuPlane size={12} strokeWidth={2} aria-hidden="true" />
+                          <span>{fmtDate(item.tanggal_berangkat)}</span>
                         </div>
                       </div>
                     </td>
@@ -455,13 +541,15 @@ export default function VerifikasiManager() {
                     {activeTab === "menunggu_verifikasi_manager" && (
                       <>
                         <td>
-                          <span className="status-pill status-selesai">
-                            ✓ {item.document_status === "lengkap" ? "Lengkap" : item.document_status}
+                          <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                            <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                            <span>{item.document_status === "lengkap" ? "Lengkap" : item.document_status}</span>
                           </span>
                         </td>
                         <td>
-                          <span className="status-pill status-lunas">
-                            ✓ {item.payment_status === "lunas" ? "Lunas" : item.payment_status}
+                          <span className="status-pill status-lunas" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                            <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                            <span>{item.payment_status === "lunas" ? "Lunas" : item.payment_status}</span>
                           </span>
                         </td>
                         <td>
@@ -486,8 +574,9 @@ export default function VerifikasiManager() {
                     {activeTab === "siap_berangkat" && (
                       <>
                         <td>
-                          <span className="status-pill status-selesai">
-                            ✓ Siap Berangkat
+                          <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                            <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                            <span>Siap Berangkat</span>
                           </span>
                         </td>
                         <td>
@@ -517,8 +606,9 @@ export default function VerifikasiManager() {
                     {activeTab === "perlu_perbaikan" && (
                       <>
                         <td>
-                          <div className="verif-catatan-cell" title={item.catatan_verifikasi_manager}>
-                            ⚠️ {item.catatan_verifikasi_manager || "Perlu perbaikan berkas"}
+                          <div className="verif-catatan-cell" title={item.catatan_verifikasi_manager} style={{ display: "flex", alignItems: "flex-start", gap: "0.35rem" }}>
+                            <LuTriangleAlert size={13} strokeWidth={2.2} style={{ color: "#d97706", flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                            <span>{item.catatan_verifikasi_manager || "Perlu perbaikan berkas"}</span>
                           </div>
                         </td>
                         <td>
@@ -585,8 +675,52 @@ export function DetailVerifikasiModal({
   // Perbaikan modal state
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [catatan, setCatatan] = useState("");
+  const [selectedItems, setSelectedItems] = useState<
+    Record<
+      string,
+      {
+        nomor_pendaftaran?: string;
+        kategori: "dokumen" | "pembayaran" | "biodata";
+        target_id?: string;
+        jenis_dokumen?: string;
+        nama_item: string;
+        alasan: string;
+      }
+    >
+  >({});
   const [submittingNote, setSubmittingNote] = useState(false);
   const [approving, setApproving] = useState(false);
+
+  const toggleSelectItem = (
+    key: string,
+    itemData: {
+      nomor_pendaftaran?: string;
+      kategori: "dokumen" | "pembayaran" | "biodata";
+      target_id?: string;
+      jenis_dokumen?: string;
+      nama_item: string;
+    }
+  ) => {
+    setSelectedItems((prev) => {
+      const next = { ...prev };
+      if (next[key]) {
+        delete next[key];
+      } else {
+        next[key] = { ...itemData, alasan: "" };
+      }
+      return next;
+    });
+  };
+
+  const updateItemAlasan = (key: string, alasan: string) => {
+    setSelectedItems((prev) => {
+      if (!prev[key]) return prev;
+      return {
+        ...prev,
+        [key]: { ...prev[key], alasan },
+      };
+    });
+  };
 
   const modalBodyRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -637,7 +771,7 @@ export function DetailVerifikasiModal({
         {},
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      showToast("success", res.data?.message || "✓ Pendaftaran berhasil disetujui & disahkan!");
+      showToast("success", res.data?.message || "Pendaftaran berhasil disetujui & disahkan!");
       onSuccess();
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err)
@@ -650,19 +784,41 @@ export function DetailVerifikasiModal({
   };
 
   const handleSubmitPerbaikan = async () => {
-    if (!catatan.trim()) {
-      showToast("error", "Catatan perbaikan wajib diisi.");
+    const selectedList = Object.values(selectedItems);
+    if (selectedList.length === 0 && !catatan.trim()) {
+      showToast("error", "Pilih minimal satu item dokumen/pembayaran/biodata yang perlu diperbaiki, atau isi catatan perbaikan.");
       return;
     }
+
+    for (const item of selectedList) {
+      if (!item.alasan.trim()) {
+        showToast("error", `Alasan perbaikan untuk "${item.nama_item}" wajib diisi.`);
+        return;
+      }
+    }
+
     setSubmittingNote(true);
     try {
+      const payload = {
+        catatan: catatan.trim(),
+        items: selectedList.map((it) => ({
+          nomor_pendaftaran: it.nomor_pendaftaran,
+          kategori: it.kategori,
+          target_id: it.target_id,
+          jenis_dokumen: it.jenis_dokumen,
+          nama_item: it.nama_item,
+          alasan: it.alasan.trim(),
+        })),
+      };
       const res = await axios.post(
         `${API}/manager/verifikasi/${nomor}/perbaikan`,
-        { catatan: catatan.trim() },
+        payload,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      showToast("success", res.data?.message || "✓ Permintaan perbaikan berhasil dikirim ke Admin.");
+      showToast("success", res.data?.message || "Permintaan perbaikan berhasil dikirim ke Admin.");
       setShowNoteModal(false);
+      setSelectedItems({});
+      setCatatan("");
       onSuccess();
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err)
@@ -717,9 +873,10 @@ export function DetailVerifikasiModal({
               {pendaftaran.status === "siap_berangkat" ? (
                 <>Detail Pendaftaran Terverifikasi — Siap Berangkat</>
               ) : pendaftaran.status === "perlu_perbaikan" ? (
-                <>
-                  <span>⚠️</span> Detail Pendaftaran — Perlu Perbaikan
-                </>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                  <LuTriangleAlert size={17} strokeWidth={2.2} style={{ color: "#d97706" }} aria-hidden="true" />
+                  <span>Detail Pendaftaran — Perlu Perbaikan</span>
+                </span>
               ) : (
                 <>Pemeriksaan Pendaftaran — Administration Manager</>
               )}
@@ -739,7 +896,9 @@ export function DetailVerifikasiModal({
           {pendaftaran.status === "siap_berangkat" && (
             <div className="verif-stamp-banner">
               <div className="verif-stamp-left">
-                <div className="verif-stamp-icon">✓</div>
+                <div className="verif-stamp-icon">
+                  <LuCheck size={20} strokeWidth={2.5} aria-hidden="true" />
+                </div>
                 <div>
                   <div className="verif-stamp-title">
                     Pendaftaran Telah Disahkan Menjadi Siap Berangkat
@@ -753,24 +912,83 @@ export function DetailVerifikasiModal({
                   </div>
                 </div>
               </div>
-              <span className="verif-readonly-pill">🔒 Mode Read-Only</span>
+              <span className="verif-readonly-pill" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuLock size={12} strokeWidth={2.2} aria-hidden="true" />
+                <span>Mode Read-Only</span>
+              </span>
             </div>
           )}
 
           {/* Banner jika Perlu Perbaikan */}
           {pendaftaran.status === "perlu_perbaikan" && (
             <div className="verif-perbaikan-banner">
-              <div className="verif-perbaikan-icon">⚠️</div>
+              <div className="verif-perbaikan-icon">
+                <LuTriangleAlert size={20} strokeWidth={2} aria-hidden="true" />
+              </div>
               <div className="verif-perbaikan-content">
                 <div className="verif-perbaikan-title">
-                  Pendaftaran Memerlukan Perbaikan Dari Tim Admin
+                  Pendaftaran Memerlukan Perbaikan Dari Tim Admin &amp; Jamaah
                 </div>
-                <div className="verif-perbaikan-desc">
-                  Pendaftaran ini telah dikembalikan ke antrean Admin dengan catatan perbaikan berikut:
-                </div>
-                <div className="verif-perbaikan-text">
-                  {pendaftaran.catatan_verifikasi_manager || "(Tidak ada rincian catatan)"}
-                </div>
+                {pendaftaran.catatan_verifikasi_manager && (
+                  <div className="verif-perbaikan-text" style={{ marginBottom: "0.75rem" }}>
+                    <strong>Catatan Manager:</strong> {pendaftaran.catatan_verifikasi_manager}
+                  </div>
+                )}
+                {data.perbaikan_aktif?.detail && data.perbaikan_aktif.detail.length > 0 && (
+                  <div style={{ marginTop: "0.5rem" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 700, marginBottom: "0.4rem", color: "#92400e" }}>
+                      Item spesifik yang diminta untuk diperbaiki:
+                    </div>
+                    <div className="verif-history-items-list">
+                      {data.perbaikan_aktif.detail.map((item) => (
+                        <div key={item.id} className="verif-history-item-row">
+                          <div>
+                            <div className="verif-history-item-title" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                              {item.kategori === "dokumen" ? (
+                                <LuFileText size={14} strokeWidth={2} aria-hidden="true" />
+                              ) : item.kategori === "pembayaran" ? (
+                                <LuCreditCard size={14} strokeWidth={2} aria-hidden="true" />
+                              ) : (
+                                <LuUserRound size={14} strokeWidth={2} aria-hidden="true" />
+                              )}
+                              <span>{item.nama_item}</span>
+                            </div>
+                            <div className="verif-history-item-alasan">
+                              <strong>Alasan:</strong> {item.alasan}
+                            </div>
+                          </div>
+                          <span
+                            className={`verif-history-item-badge ${
+                              item.status === "diterima"
+                                ? "verif-badge-selesai"
+                                : item.status === "sudah_diperbaiki"
+                                ? "verif-badge-sudah"
+                                : "verif-badge-menunggu"
+                            }`}
+                            style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                          >
+                            {item.status === "diterima" ? (
+                              <>
+                                <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                                <span>Diterima Admin</span>
+                              </>
+                            ) : item.status === "sudah_diperbaiki" ? (
+                              <>
+                                <LuRefreshCw size={12} strokeWidth={2.2} aria-hidden="true" />
+                                <span>Sudah Diperbaiki Jamaah</span>
+                              </>
+                            ) : (
+                              <>
+                                <LuTriangleAlert size={12} strokeWidth={2.2} aria-hidden="true" />
+                                <span>Menunggu Perbaikan</span>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -778,11 +996,20 @@ export function DetailVerifikasiModal({
           {/* Ringkasan Informasi Pendaftaran */}
           <div className="verif-section">
             <div className="verif-section-title">
-              <span>📋 Informasi Pendaftaran &amp; Paket</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuClipboardList size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Informasi Pendaftaran &amp; Paket</span>
+              </span>
               {pendaftaran.status === "siap_berangkat" ? (
-                <span className="status-pill status-selesai">✓ Siap Berangkat</span>
+                <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                  <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                  <span>Siap Berangkat</span>
+                </span>
               ) : pendaftaran.status === "perlu_perbaikan" ? (
-                <span className="status-pill status-batal">⚠️ Perlu Perbaikan</span>
+                <span className="status-pill status-batal" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                  <LuTriangleAlert size={12} strokeWidth={2.2} aria-hidden="true" />
+                  <span>Perlu Perbaikan</span>
+                </span>
               ) : (
                 <span className="status-pill status-menunggu">Menunggu Verifikasi Manager</span>
               )}
@@ -806,9 +1033,15 @@ export function DetailVerifikasiModal({
           {/* 1. Ringkasan Pembayaran */}
           <div className="verif-section">
             <div className="verif-section-title">
-              <span>💳 Ringkasan Pembayaran</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuCreditCard size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Ringkasan Pembayaran</span>
+              </span>
               {pendaftaran.payment_status === "lunas" || pendaftaran.total_pembayaran >= pendaftaran.total_tagihan ? (
-                <span className="status-pill status-lunas">✓ Invoice Lunas</span>
+                <span className="status-pill status-lunas" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                  <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                  <span>Invoice Lunas</span>
+                </span>
               ) : (
                 <span className="status-pill status-menunggu">
                   {pendaftaran.payment_status ? pendaftaran.payment_status.replace(/_/g, " ") : "Belum Lunas"}
@@ -858,7 +1091,9 @@ export function DetailVerifikasiModal({
                       {pendaftaran.nomor_invoice || pendaftaran.nomor_pendaftaran}
                     </div>
                     {pendaftaran.payment_status === "lunas" || totalPembayaran >= totalTagihan ? (
-                      <span className="status-pill status-lunas">✓ Lunas</span>
+                      <span className="status-pill status-lunas" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuCheck size={12} strokeWidth={2.5} /> Lunas
+                      </span>
                     ) : (
                       <span className="status-pill status-menunggu">
                         {pendaftaran.payment_status || "Sebagian"}
@@ -980,8 +1215,9 @@ export function DetailVerifikasiModal({
                         <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.88rem" }}>
                           {fmtRupiah(bayarJumlah)}
                         </div>
-                        <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
-                          📅 {fmtDate(bayarTanggal)} • Status: <strong style={{ color: "#059669" }}>{bayarStatus}</strong>
+                        <div style={{ fontSize: "0.75rem", color: "#64748b", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                          <LuCalendarDays size={12} strokeWidth={2} aria-hidden="true" />
+                          <span>{fmtDate(bayarTanggal)} • Status: <strong style={{ color: "#059669" }}>{bayarStatus}</strong></span>
                         </div>
                       </div>
                       {bayarBukti && (
@@ -989,8 +1225,10 @@ export function DetailVerifikasiModal({
                           type="button"
                           className="verif-doc-btn-preview"
                           onClick={() => setPreviewUrl(bayarBukti)}
+                          style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
                         >
-                          👁️ Bukti Transfer
+                          <LuEye size={13} strokeWidth={2} aria-hidden="true" />
+                          <span>Bukti Transfer</span>
                         </button>
                       )}
                     </div>
@@ -1003,7 +1241,10 @@ export function DetailVerifikasiModal({
           {/* 2. Data & Dokumen Jamaah (Read-only Dokumen Persyaratan + Dokumen Perjalanan per Jamaah) */}
           <div className="verif-section">
             <div className="verif-section-title">
-              <span>👥 Data &amp; Dokumen Jamaah ({(jamaah || []).length})</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuUsers size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Data &amp; Dokumen Jamaah ({(jamaah || []).length})</span>
+              </span>
               <span style={{ fontSize: "0.74rem", color: "#64748b", fontWeight: 500 }}>
                 *Dokumen persyaratan dan perjalanan diperiksa per masing-masing jamaah
               </span>
@@ -1022,8 +1263,9 @@ export function DetailVerifikasiModal({
                       ({j.nomor_pendaftaran})
                     </span>
                   </div>
-                  <span className="status-pill status-selesai">
-                    ✓ Dokumen {j.document_status === "lengkap" ? "Lengkap" : j.document_status}
+                  <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                    <span>Dokumen {j.document_status === "lengkap" ? "Lengkap" : j.document_status}</span>
                   </span>
                 </div>
 
@@ -1044,8 +1286,9 @@ export function DetailVerifikasiModal({
 
                 {/* 2. Dokumen Persyaratan Jamaah */}
                 <div style={{ marginTop: "0.85rem" }}>
-                  <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#475569", textTransform: "uppercase" }}>
-                    📄 Dokumen Persyaratan:
+                  <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#475569", textTransform: "uppercase", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuFileText size={13} strokeWidth={2} aria-hidden="true" />
+                    <span>Dokumen Persyaratan:</span>
                   </div>
                   <div className="verif-docs-grid">
                     {(j.dokumen_persyaratan || []).length === 0 ? (
@@ -1057,11 +1300,30 @@ export function DetailVerifikasiModal({
                         <div key={d.id} className="verif-doc-item">
                           <div className="verif-doc-info">
                             <span className="verif-doc-name" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
-                              <span style={{ fontSize: "1.05rem" }}>{getDocIcon(d.jenis)}</span>
+                              <DocTypeIcon jenis={d.jenis} size={15} />
                               <span style={{ textTransform: "capitalize" }}>{getDocLabel(d.jenis)}</span>
                             </span>
-                            <span className="verif-doc-status" style={{ color: "#059669", fontWeight: 600 }}>
-                              ✓ {d.status}
+                            <span
+                              className="verif-doc-status"
+                              style={{
+                                color: d.status === "perlu_perbaikan" ? "#c2410c" : "#059669",
+                                fontWeight: 600,
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "0.25rem",
+                              }}
+                            >
+                              {d.status === "perlu_perbaikan" ? (
+                                <>
+                                  <LuTriangleAlert size={12} strokeWidth={2.2} aria-hidden="true" />
+                                  <span>Perlu Perbaikan</span>
+                                </>
+                              ) : (
+                                <>
+                                  <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                                  <span>{d.status}</span>
+                                </>
+                              )}
                             </span>
                           </div>
                           {d.file && (
@@ -1069,8 +1331,10 @@ export function DetailVerifikasiModal({
                               type="button"
                               className="verif-doc-btn-preview"
                               onClick={() => setPreviewUrl(d.file)}
+                              style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
                             >
-                              👁️ Lihat
+                              <LuEye size={13} strokeWidth={2} aria-hidden="true" />
+                              <span>Lihat</span>
                             </button>
                           )}
                         </div>
@@ -1089,6 +1353,121 @@ export function DetailVerifikasiModal({
               </div>
             ))}
           </div>
+
+          {/* Riwayat Permintaan Perbaikan */}
+          {data.riwayat_perbaikan && data.riwayat_perbaikan.length > 0 && (
+            <div className="verif-history-section">
+              <div className="verif-history-header">
+                <div className="verif-history-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuClipboardList size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                  <span>Riwayat Permintaan Perbaikan ({data.riwayat_perbaikan.length} Siklus)</span>
+                </div>
+              </div>
+              <div>
+                {data.riwayat_perbaikan.map((hist, idx) => (
+                  <div key={hist.id} className="verif-history-card">
+                    <div className="verif-history-top">
+                      <div className="verif-history-meta">
+                        <span><strong>Siklus #{data.riwayat_perbaikan!.length - idx}</strong></span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                          <LuCalendarDays size={13} strokeWidth={2} aria-hidden="true" />
+                          <span>{fmtDateTime(hist.created_at)}</span>
+                        </span>
+                        {hist.manager?.nama && (
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <LuUserRound size={13} strokeWidth={2} aria-hidden="true" />
+                            <span>Oleh: {hist.manager.nama}</span>
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`verif-history-badge ${
+                          hist.status === "selesai"
+                            ? "verif-badge-selesai"
+                            : hist.status === "sudah_diperbaiki"
+                            ? "verif-badge-sudah"
+                            : "verif-badge-menunggu"
+                        }`}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                      >
+                        {hist.status === "selesai" ? (
+                          <>
+                            <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                            <span>Selesai Diverifikasi</span>
+                          </>
+                        ) : hist.status === "sudah_diperbaiki" ? (
+                          <>
+                            <LuRefreshCw size={12} strokeWidth={2.2} aria-hidden="true" />
+                            <span>Sudah Diperbaiki</span>
+                          </>
+                        ) : (
+                          <>
+                            <LuTriangleAlert size={12} strokeWidth={2.2} aria-hidden="true" />
+                            <span>Menunggu Perbaikan</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    {hist.catatan && (
+                      <div className="verif-history-note">
+                        "{hist.catatan}"
+                      </div>
+                    )}
+                    {hist.detail && hist.detail.length > 0 && (
+                      <div className="verif-history-items-list">
+                        {hist.detail.map((item) => (
+                          <div key={item.id} className="verif-history-item-row">
+                            <div>
+                              <div className="verif-history-item-title" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                                {item.kategori === "dokumen" ? (
+                                  <LuFileText size={14} strokeWidth={2} aria-hidden="true" />
+                                ) : item.kategori === "pembayaran" ? (
+                                  <LuCreditCard size={14} strokeWidth={2} aria-hidden="true" />
+                                ) : (
+                                  <LuUserRound size={14} strokeWidth={2} aria-hidden="true" />
+                                )}
+                                <span>{item.nama_item}</span>
+                              </div>
+                              <div className="verif-history-item-alasan">
+                                <strong>Alasan:</strong> {item.alasan}
+                              </div>
+                            </div>
+                            <span
+                              className={`verif-history-item-badge ${
+                                item.status === "diterima"
+                                  ? "verif-badge-selesai"
+                                  : item.status === "sudah_diperbaiki"
+                                  ? "verif-badge-sudah"
+                                  : "verif-badge-menunggu"
+                              }`}
+                              style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
+                            >
+                              {item.status === "diterima" ? (
+                                <>
+                                  <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                                  <span>Diterima</span>
+                                </>
+                              ) : item.status === "sudah_diperbaiki" ? (
+                                <>
+                                  <LuRefreshCw size={12} strokeWidth={2.2} aria-hidden="true" />
+                                  <span>Sudah Diperbaiki</span>
+                                </>
+                              ) : (
+                                <>
+                                  <LuTriangleAlert size={12} strokeWidth={2.2} aria-hidden="true" />
+                                  <span>Menunggu Perbaikan</span>
+                                </>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer / Actions */}
@@ -1141,29 +1520,241 @@ export function DetailVerifikasiModal({
         </div>
       </div>
 
-      {/* ── Sub-modal: Minta Perbaikan ── */}
+      {/* ── Sub-modal: Minta Perbaikan Spesifik ── */}
       {showNoteModal && (
         <div
           className="verif-modal-overlay"
           style={{ zIndex: 1100 }}
           onClick={(e) => e.target === e.currentTarget && setShowNoteModal(false)}
         >
-          <div className="verif-note-modal">
-            <div className="verif-note-title">
-              <span>⚠️</span> Minta Perbaikan Pendaftaran
+          <div className="verif-note-modal verif-note-modal-large">
+            <div className="verif-note-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <LuTriangleAlert size={18} strokeWidth={2.2} style={{ color: "#d97706", flexShrink: 0 }} aria-hidden="true" />
+              <span>Pilih Item Spesifik &amp; Masukkan Alasan Perbaikan</span>
             </div>
             <div className="verif-note-desc">
-              Pendaftaran akan dikembalikan ke antrean Admin dengan status <strong>Perlu Perbaikan</strong>.
-              Tuliskan instruksi perbaikan yang jelas:
+              Pilih dokumen, pembayaran, atau biodata yang perlu diperbaiki oleh Calon Jamaah/Admin, dan sertakan alasan spesifik pada masing-masing item.
             </div>
-            <textarea
-              className="verif-note-textarea"
-              placeholder="Contoh: Mohon periksa kembali masa berlaku paspor jamaah nomor UMR-... karena kurang dari 6 bulan."
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              disabled={submittingNote}
-              autoFocus
-            />
+
+            <div className="verif-note-modal-body">
+              {/* Grup Dokumen Persyaratan */}
+              <div className="verif-picker-group">
+                <div className="verif-picker-group-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuFileText size={15} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                  <span>Dokumen Persyaratan Jamaah</span>
+                </div>
+                <div className="verif-picker-items">
+                  {jamaah.flatMap((j) =>
+                    (j.dokumen_persyaratan || []).map((doc) => {
+                      const key = `dokumen_${doc.id}`;
+                      const isSelected = !!selectedItems[key];
+                      const label = `${getDocLabel(doc.jenis)} (${j.nama})`;
+                      return (
+                        <div
+                          key={key}
+                          className={`verif-picker-item-card ${isSelected ? "selected" : ""}`}
+                        >
+                          <div
+                            className="verif-picker-item-header"
+                            onClick={() =>
+                              toggleSelectItem(key, {
+                                nomor_pendaftaran: j.nomor_pendaftaran,
+                                kategori: "dokumen",
+                                target_id: doc.id,
+                                jenis_dokumen: doc.jenis,
+                                nama_item: label,
+                              })
+                            }
+                          >
+                            <input
+                              type="checkbox"
+                              className="verif-picker-checkbox"
+                              checked={isSelected}
+                              onChange={() => {}}
+                            />
+                            <div className="verif-picker-item-info">
+                              <span className="verif-picker-item-name" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                                <DocTypeIcon jenis={doc.jenis} size={14} />
+                                <span>{label}</span>
+                              </span>
+                              <span className="verif-picker-item-meta">
+                                Status: {doc.status}
+                              </span>
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <div className="verif-picker-reason-wrap">
+                              <label className="verif-picker-reason-label">
+                                Alasan Perbaikan untuk {getDocLabel(doc.jenis)}:
+                              </label>
+                              <textarea
+                                className="verif-picker-reason-input"
+                                placeholder={`Contoh: Foto ${getDocLabel(doc.jenis)} buram / terpotong, silakan unggah scan yang lebih jelas...`}
+                                value={selectedItems[key]?.alasan || ""}
+                                onChange={(e) => updateItemAlasan(key, e.target.value)}
+                                autoFocus
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                  {jamaah.every((j) => !j.dokumen_persyaratan || j.dokumen_persyaratan.length === 0) && (
+                    <div style={{ fontSize: "0.82rem", color: "#64748b", fontStyle: "italic" }}>
+                      Tidak ada dokumen persyaratan.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Grup Pembayaran */}
+              <div className="verif-picker-group">
+                <div className="verif-picker-group-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuCreditCard size={15} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                  <span>Bukti Pembayaran</span>
+                </div>
+                <div className="verif-picker-items">
+                  {(pembayaran || []).map((pay, idx) => {
+                    const payId = pay.id || pay.ID || `pay_${idx}`;
+                    const key = `pembayaran_${payId}`;
+                    const isSelected = !!selectedItems[key];
+                    const label = `Bukti Transfer ${fmtRupiah(pay.jumlah || pay.Jumlah)} (${fmtDate(pay.tanggal_bayar || pay.TanggalBayar)})`;
+                    return (
+                      <div
+                        key={key}
+                        className={`verif-picker-item-card ${isSelected ? "selected" : ""}`}
+                      >
+                        <div
+                          className="verif-picker-item-header"
+                          onClick={() =>
+                            toggleSelectItem(key, {
+                              kategori: "pembayaran",
+                              target_id: payId,
+                              nama_item: label,
+                            })
+                          }
+                        >
+                          <input
+                            type="checkbox"
+                            className="verif-picker-checkbox"
+                            checked={isSelected}
+                            onChange={() => {}}
+                          />
+                          <div className="verif-picker-item-info">
+                            <span className="verif-picker-item-name" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                              <LuCreditCard size={14} strokeWidth={2} aria-hidden="true" />
+                              <span>{label}</span>
+                            </span>
+                            <span className="verif-picker-item-meta">
+                              Status: {pay.status || pay.Status}
+                            </span>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <div className="verif-picker-reason-wrap">
+                            <label className="verif-picker-reason-label">
+                              Alasan Perbaikan Bukti Pembayaran:
+                            </label>
+                            <textarea
+                              className="verif-picker-reason-input"
+                              placeholder="Contoh: Bukti transfer tidak menampilkan nomor referensi bank dengan jelas / nominal terpotong..."
+                              value={selectedItems[key]?.alasan || ""}
+                              onChange={(e) => updateItemAlasan(key, e.target.value)}
+                              autoFocus
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {(!pembayaran || pembayaran.length === 0) && (
+                    <div style={{ fontSize: "0.82rem", color: "#64748b", fontStyle: "italic" }}>
+                      Tidak ada riwayat pembayaran.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Grup Biodata Jamaah */}
+              <div className="verif-picker-group">
+                <div className="verif-picker-group-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuUserRound size={15} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                  <span>Biodata Calon Jamaah</span>
+                </div>
+                <div className="verif-picker-items">
+                  {jamaah.map((j) => {
+                    const key = `biodata_${j.nomor_pendaftaran || j.nik}`;
+                    const isSelected = !!selectedItems[key];
+                    const label = `Biodata Jamaah: ${j.nama} (NIK: ${j.nik})`;
+                    return (
+                      <div
+                        key={key}
+                        className={`verif-picker-item-card ${isSelected ? "selected" : ""}`}
+                      >
+                        <div
+                          className="verif-picker-item-header"
+                          onClick={() =>
+                            toggleSelectItem(key, {
+                              nomor_pendaftaran: j.nomor_pendaftaran,
+                              kategori: "biodata",
+                              target_id: j.nomor_pendaftaran,
+                              nama_item: label,
+                            })
+                          }
+                        >
+                          <input
+                            type="checkbox"
+                            className="verif-picker-checkbox"
+                            checked={isSelected}
+                            onChange={() => {}}
+                          />
+                          <div className="verif-picker-item-info">
+                            <span className="verif-picker-item-name" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                              <LuUserRound size={14} strokeWidth={2} aria-hidden="true" />
+                              <span>{label}</span>
+                            </span>
+                            <span className="verif-picker-item-meta">
+                              {j.no_hp}
+                            </span>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <div className="verif-picker-reason-wrap">
+                            <label className="verif-picker-reason-label">
+                              Alasan Perbaikan Biodata:
+                            </label>
+                            <textarea
+                              className="verif-picker-reason-input"
+                              placeholder="Contoh: Ejaan nama jamaah berbeda satu huruf dengan paspor / tanggal lahir salah..."
+                              value={selectedItems[key]?.alasan || ""}
+                              onChange={(e) => updateItemAlasan(key, e.target.value)}
+                              autoFocus
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Catatan Umum Tambahan */}
+              <div style={{ marginTop: "1rem" }}>
+                <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "#334155", marginBottom: "0.4rem" }}>
+                  Catatan Umum / Instruksi Tambahan (Opsional):
+                </label>
+                <textarea
+                  className="verif-note-textarea"
+                  placeholder="Catatan menyeluruh untuk Admin / Jamaah..."
+                  value={catatan}
+                  onChange={(e) => setCatatan(e.target.value)}
+                  disabled={submittingNote}
+                  style={{ minHeight: 65 }}
+                />
+              </div>
+            </div>
+
             <div className="verif-note-actions">
               <button
                 type="button"
@@ -1177,7 +1768,7 @@ export function DetailVerifikasiModal({
                 type="button"
                 className="verif-btn-perbaikan"
                 onClick={handleSubmitPerbaikan}
-                disabled={submittingNote || !catatan.trim()}
+                disabled={submittingNote || (Object.keys(selectedItems).length === 0 && !catatan.trim())}
               >
                 {submittingNote ? (
                   "Mengirim..."
@@ -1226,10 +1817,14 @@ export function DetailVerifikasiModal({
                 width: 30,
                 height: 30,
                 cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
               onClick={() => setPreviewUrl(null)}
+              aria-label="Tutup preview"
             >
-              ✕
+              <LuX size={16} strokeWidth={2.2} aria-hidden="true" />
             </button>
             {previewUrl.toLowerCase().endsWith(".pdf") ? (
               <iframe

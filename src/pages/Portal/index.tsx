@@ -1,6 +1,49 @@
 import { useState, useEffect, useCallback, useRef, type FormEvent, type ChangeEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import axios from "axios";
+import {
+  LuPaperclip,
+  LuFolderOpen,
+  LuCheck,
+  LuUpload,
+  LuLandmark,
+  LuSparkles,
+  LuStar,
+  LuPartyPopper,
+  LuCircleCheck,
+  LuBuilding2,
+  LuReceipt,
+  LuCompass,
+  LuTriangleAlert,
+  LuBan,
+  LuCreditCard,
+  LuFileText,
+  LuCamera,
+  LuX,
+  LuBanknote,
+  LuEye,
+  LuClipboardList,
+  LuLock,
+  LuInfo,
+  LuPlane,
+  LuDownload,
+  LuUserRound,
+  LuPrinter,
+  LuCalendarDays,
+  LuPencil,
+  LuCopy,
+  LuBell,
+  LuMail,
+  LuRefreshCw,
+  LuShieldCheck,
+  LuBookOpen,
+  LuIdCard,
+  LuUsers,
+  LuScrollText,
+  LuSyringe,
+  LuImage,
+  LuSmartphone,
+} from "react-icons/lu";
 import "./Portal.css";
 import { PortalReviewModal, PortalMyReviewsModal } from "./PortalReviewModal";
 import { BsiLogo, MandiriLogo, BcaLogo } from "./BankLogos";
@@ -18,6 +61,10 @@ interface PembayaranItem {
   bank_tujuan?: string;
   sumber_pembayaran?: string;
   metode_label?: string;
+  status_admin?: string;
+  status_perbaikan?: string;
+  alasan_perbaikan?: string;
+  perlu_perbaikan?: boolean;
 }
 
 const getPortalPayMethodLabel = (p: PembayaranItem): string => {
@@ -38,6 +85,10 @@ interface DokumenItem {
   file: string;
   uploaded_at: string;
   alasan_penolakan?: string;
+  status_admin?: string;
+  status_perbaikan?: string;
+  alasan_perbaikan?: string;
+  perlu_perbaikan?: boolean;
 }
 
 interface CustomerData {
@@ -112,6 +163,17 @@ interface DashboardData {
   paket_umroh?: PaketUmrohData;
   pendaftaran?: PendaftaranData;
   invoice?: InvoiceData;
+  biodata_perlu_perbaikan?: boolean;
+  alasan_perbaikan_biodata?: string;
+  items_perbaikan?: {
+    id: string;
+    kategori: string;
+    target_id?: string;
+    jenis_dokumen?: string;
+    nama_item: string;
+    alasan: string;
+    status: string;
+  }[];
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -121,19 +183,19 @@ const STORAGE_KEY = "customer_session";
 const FALLBACK_PAKET_IMG = "https://images.unsplash.com/photo-1564769625905-50e93615e769?w=800&q=80";
 
 const DOK_TYPES = [
-  { key: "paspor", label: "Paspor", icon: "🛂", wajib: true },
-  { key: "ktp", label: "KTP", icon: "🪪", wajib: true },
-  { key: "kartu_keluarga", label: "Kartu Keluarga", icon: "👨‍👩‍👧", wajib: true },
-  { key: "akta_lahir", label: "Akta Lahir", icon: "📜", wajib: true },
-  { key: "vaksin", label: "Vaksin", icon: "💉", wajib: true },
-  { key: "foto", label: "Pas Foto", icon: "🖼️", wajib: true },
-  { key: "lainnya", label: "Lainnya", icon: "📄", wajib: false },
+  { key: "paspor", label: "Paspor", icon: <LuBookOpen size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "ktp", label: "KTP", icon: <LuIdCard size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "kartu_keluarga", label: "Kartu Keluarga", icon: <LuUsers size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "akta_lahir", label: "Akta Lahir", icon: <LuScrollText size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "vaksin", label: "Vaksin", icon: <LuSyringe size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "foto", label: "Pas Foto", icon: <LuImage size={16} strokeWidth={1.9} />, wajib: true },
+  { key: "lainnya", label: "Lainnya", icon: <LuFileText size={16} strokeWidth={1.9} />, wajib: false },
 ];
 
 const TRAVEL_DOC_ITEMS = [
-  { key: "visa", label: "Visa", icon: "🛂", desc: "Visa Resmi Kerajaan Arab Saudi" },
-  { key: "tiket_pesawat", label: "Tiket Pesawat", icon: "✈️", desc: "E-Ticket Penerbangan Pulang-Pergi" },
-  { key: "nusuk", label: "Nusuk", icon: "📱", desc: "Kartu & Izin Masuk Raudhah / Ibadah Nusuk" },
+  { key: "visa", label: "Visa", icon: <LuBookOpen size={18} strokeWidth={1.9} />, desc: "Visa Resmi Kerajaan Arab Saudi" },
+  { key: "tiket_pesawat", label: "Tiket Pesawat", icon: <LuPlane size={18} strokeWidth={1.9} />, desc: "E-Ticket Penerbangan Pulang-Pergi" },
+  { key: "nusuk", label: "Nusuk", icon: <LuSmartphone size={18} strokeWidth={1.9} />, desc: "Kartu & Izin Masuk Raudhah / Ibadah Nusuk" },
 ];
 
 const isTravelDoc = (jenis: string) => ["visa", "tiket_pesawat", "nusuk"].includes(jenis?.toLowerCase());
@@ -281,7 +343,9 @@ const UploadBuktiModal = ({
   return (
     <div className="upload-modal-overlay" onClick={(e) => e.target === e.currentTarget && !uploading && onClose()}>
       <div className="upload-modal">
-        <div className="upload-modal-title">📎 Upload Bukti Pembayaran</div>
+        <div className="upload-modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+          <LuPaperclip size={18} strokeWidth={2} /> Upload Bukti Pembayaran
+        </div>
 
         {error && (
           <div className="portal-error" style={{ marginBottom: "1rem" }}>{error}</div>
@@ -293,7 +357,9 @@ const UploadBuktiModal = ({
             <img src={preview} alt="preview" className="upload-preview" />
           ) : (
             <>
-              <div className="upload-drop-icon">📂</div>
+              <div className="upload-drop-icon" style={{ display: "flex", justifyContent: "center", color: "#1a6b43" }}>
+                <LuFolderOpen size={28} strokeWidth={1.75} />
+              </div>
               <div className="upload-drop-text">Klik atau drag bukti transfer ke sini</div>
               <div className="upload-drop-sub">JPG, PNG, PDF — maks 5MB</div>
             </>
@@ -301,15 +367,15 @@ const UploadBuktiModal = ({
         </div>
 
         {file && (
-          <div style={{ fontSize: "0.78rem", color: "#4f46e5", fontWeight: 600, marginBottom: "1rem" }}>
-            ✓ {file.name}
+          <div style={{ fontSize: "0.78rem", color: "#4f46e5", fontWeight: 600, marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+            <LuCheck size={14} strokeWidth={2.5} /> {file.name}
           </div>
         )}
 
         <div className="upload-modal-actions">
           <button className="modal-cancel-btn" onClick={onClose} disabled={uploading}>Batal</button>
           <button className="modal-upload-btn" onClick={handleUpload} disabled={uploading || !file}>
-            {uploading ? <><div className="mini-spin" />Mengupload...</> : <>📤 Upload Bukti</>}
+            {uploading ? <><div className="mini-spin" />Mengupload...</> : <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><LuUpload size={14} strokeWidth={2} /> Upload Bukti</span>}
           </button>
         </div>
       </div>
@@ -337,7 +403,9 @@ const BankInfoCard = () => {
 
   return (
     <div className="bank-info-wrap">
-      <div className="bank-info-title">🏦 Rekening Pembayaran Resmi</div>
+      <div className="bank-info-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+        <LuLandmark size={16} strokeWidth={2} color="#1a6b43" /> Rekening Pembayaran Resmi
+      </div>
       {BANK_INFO.map((b) => (
         <div className="bank-info-card" key={b.bank}>
           <div className="bank-info-left">
@@ -369,14 +437,15 @@ const BankInfoCard = () => {
 
 // ── Tab Pembayaran ────────────────────────────────────────────────────────────
 
-// ── Selamat Card ─────────────────────────────────────────────────────────────
+// ── Selamat Card (Siap Berangkat Celebration) ─────────────────────────────────
 
 const SelamatCard = ({
   token,
   nomorInvoice,
 }: {
   token: string;
-  nomorInvoice: string;
+  nomorInvoice?: string;
+  onOpenInvoice?: () => void;
 }) => {
   const [downloading, setDownloading] = useState(false);
 
@@ -396,7 +465,7 @@ const SelamatCard = ({
         // Jika popup diblokir, download langsung
         const a = document.createElement("a");
         a.href = url;
-        a.download = `invoice-${nomorInvoice}.html`;
+        a.download = `invoice-${nomorInvoice || "tagihan"}.html`;
         a.click();
       }
     } catch {
@@ -410,50 +479,144 @@ const SelamatCard = ({
     <div className="selamat-card">
       {/* Confetti dots */}
       <div className="selamat-confetti" aria-hidden>
-        {["🎉", "✨", "🌟", "🎊", "⭐", "🎉"].map((e, i) => (
-          <span key={i} className={`confetti-dot confetti-dot-${i + 1}`}>{e}</span>
+        {[LuPartyPopper, LuSparkles, LuStar, LuPartyPopper, LuStar, LuSparkles].map((Icon, i) => (
+          <span key={i} className={`confetti-dot confetti-dot-${i + 1}`} style={{ color: "#e8c97e" }}>
+            <Icon size={16} strokeWidth={2} />
+          </span>
         ))}
       </div>
 
-      <div className="selamat-icon">🎉</div>
-      <div className="selamat-title">Selamat!</div>
-      <div className="selamat-sub">Seluruh proses administrasi telah selesai.</div>
+      <div className="selamat-icon" style={{ display: "flex", justifyContent: "center", color: "#e8c97e" }}>
+        <LuPartyPopper size={34} strokeWidth={1.8} />
+      </div>
+      <div className="selamat-title">Selamat! Anda Siap Berangkat</div>
+      <div className="selamat-sub">
+        Seluruh proses administrasi, pembayaran lunas, dan verifikasi dokumen pendaftaran umrah Anda telah disahkan oleh Administration Manager.
+      </div>
 
       <div className="selamat-status-list">
         <div className="selamat-status-item">
-          <span className="selamat-check">✅</span>
+          <span className="selamat-check" style={{ display: "inline-flex", alignItems: "center", color: "#4ade80" }}><LuCircleCheck size={16} strokeWidth={2.2} /></span>
           <span>Pembayaran Lunas</span>
         </div>
         <div className="selamat-status-item">
-          <span className="selamat-check">✅</span>
-          <span>Dokumen Lengkap</span>
+          <span className="selamat-check" style={{ display: "inline-flex", alignItems: "center", color: "#4ade80" }}><LuCircleCheck size={16} strokeWidth={2.2} /></span>
+          <span>Dokumen Lengkap & Terverifikasi</span>
         </div>
         <div className="selamat-status-item">
-          <span className="selamat-check">✅</span>
+          <span className="selamat-check" style={{ display: "inline-flex", alignItems: "center", color: "#4ade80" }}><LuCircleCheck size={16} strokeWidth={2.2} /></span>
+          <span>Disetujui Administration Manager</span>
+        </div>
+        <div className="selamat-status-item highlight">
+          <span className="selamat-check" style={{ display: "inline-flex", alignItems: "center", color: "#e8c97e" }}><LuBuilding2 size={16} strokeWidth={2.2} /></span>
           <span>Siap Berangkat</span>
         </div>
       </div>
 
       {nomorInvoice && (
-        <div className="selamat-invoice-nomor">
-          🧾 {nomorInvoice}
+        <div className="selamat-invoice-nomor" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+          <LuReceipt size={15} strokeWidth={2} /> Nomor Invoice: <strong>{nomorInvoice}</strong>
         </div>
       )}
 
-      <button
-        className="selamat-download-btn"
-        onClick={handleDownloadInvoice}
-        disabled={downloading || !nomorInvoice}
-      >
-        {downloading ? (
-          <><div className="mini-spin" />Memuat...</>
-        ) : (
-          <>⬇️ Download Invoice</>
-        )}
-      </button>
+      <div className="selamat-actions">
+        <button
+          type="button"
+          className="selamat-download-btn"
+          onClick={handleDownloadInvoice}
+          disabled={downloading}
+        >
+          {downloading ? (
+            <><div className="mini-spin" />Mengunduh Invoice...</>
+          ) : (
+            <>⬇️ Unduh Invoice Resmi</>
+          )}
+        </button>
+      </div>
 
       <div className="selamat-note">
-        Tim Bonita akan menghubungi Anda untuk informasi keberangkatan selanjutnya.
+        ℹ️ Silakan periksa dokumen perjalanan Anda (Visa, Tiket Pesawat, Nusuk) pada tab <strong>Dokumen</strong>. Tim Bonita Umrah akan segera menghubungi Anda untuk koordinasi keberangkatan.
+      </div>
+    </div>
+  );
+};
+
+// ── RegistrationJourneyCard ──────────────────────────────────────────────────
+
+const RegistrationJourneyCard = ({
+  statusPendaftaran,
+  paymentStatus,
+  documentStatus,
+}: {
+  statusPendaftaran: string;
+  paymentStatus: string;
+  documentStatus: string;
+}) => {
+  const isBayarDone = paymentStatus === "lunas";
+  const isBayarActive = paymentStatus === "dp" || paymentStatus === "belum";
+  const isDokDone = documentStatus === "lengkap";
+  const isDokActive = !isDokDone && (documentStatus === "pending" || documentStatus === "revisi" || documentStatus === "belum");
+  const isManagerDone = statusPendaftaran === "siap_berangkat" || statusPendaftaran === "selesai";
+  const isManagerActive = statusPendaftaran === "menunggu_verifikasi_manager";
+
+  return (
+    <div className="portal-journey-card">
+      <div className="portal-journey-header">
+        <div className="portal-journey-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <LuCompass size={22} strokeWidth={2} />
+        </div>
+        <div>
+          <div className="portal-journey-title">Tahapan Perjalanan Pendaftaran</div>
+          <div className="portal-journey-desc">Pantau status proses administrasi pendaftaran umrah Anda secara langsung</div>
+        </div>
+      </div>
+
+      <div className="portal-journey-steps">
+        <div className="journey-step done">
+          <div className="journey-step-circle"><LuCheck size={14} strokeWidth={2.5} /></div>
+          <div className="journey-step-label">Pendaftaran Online</div>
+          <div className="journey-step-status">Terdaftar</div>
+        </div>
+
+        <div className="journey-step-line done" />
+
+        <div className={`journey-step ${isBayarDone ? "done" : isBayarActive ? "active" : ""}`}>
+          <div className="journey-step-circle">{isBayarDone ? <LuCheck size={14} strokeWidth={2.5} /> : "2"}</div>
+          <div className="journey-step-label">Pembayaran</div>
+          <div className="journey-step-status">
+            {paymentStatus === "lunas" ? "Lunas" : paymentStatus === "dp" ? "DP Terbayar" : "Menunggu Pembayaran"}
+          </div>
+        </div>
+
+        <div className={`journey-step-line ${isBayarDone ? "done" : ""}`} />
+
+        <div className={`journey-step ${isDokDone ? "done" : isDokActive ? "active" : ""}`}>
+          <div className="journey-step-circle">{isDokDone ? <LuCheck size={14} strokeWidth={2.5} /> : "3"}</div>
+          <div className="journey-step-label">Verifikasi Dokumen</div>
+          <div className="journey-step-status">
+            {documentStatus === "lengkap" ? "Lengkap" : documentStatus === "revisi" ? "Perlu Revisi" : documentStatus === "pending" ? "Sedang Diperiksa" : "Belum Lengkap"}
+          </div>
+        </div>
+
+        <div className={`journey-step-line ${isDokDone ? "done" : ""}`} />
+
+        <div className={`journey-step ${isManagerDone ? "done" : isManagerActive ? "active" : ""}`}>
+          <div className="journey-step-circle">{isManagerDone ? <LuCheck size={14} strokeWidth={2.5} /> : "4"}</div>
+          <div className="journey-step-label">Verifikasi Akhir</div>
+          <div className="journey-step-status">
+            {isManagerDone ? "Disetujui" : isManagerActive ? "Sedang Diverifikasi" : "Menunggu Berkas"}
+          </div>
+        </div>
+
+        <div className={`journey-step-line ${isManagerDone ? "done" : ""}`} />
+
+        <div className={`journey-step ${isManagerDone ? "done" : ""}`}>
+          <div className="journey-step-circle"><LuBuilding2 size={15} strokeWidth={2} /></div>
+          <div className="journey-step-label">Siap Berangkat</div>
+          <div className="journey-step-status">
+            {isManagerDone ? "Siap Berangkat" : "Tahap Akhir"}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -465,15 +628,21 @@ const TabPembayaran = ({
   token,
   harga,
   paymentStatus,
-  documentStatus,
+  documentStatus: _documentStatus,
+  pendaftaranStatus: _pendaftaranStatus = "",
+  itemsPerbaikan = [],
   onOpenInvoice,
+  onRefreshDashboard,
   isBatal = false,
 }: {
   token: string;
   harga: number;
   paymentStatus: string;
   documentStatus: string;
+  pendaftaranStatus?: string;
+  itemsPerbaikan?: DashboardData["items_perbaikan"];
   onOpenInvoice?: () => void;
+  onRefreshDashboard?: () => void;
   isBatal?: boolean;
 }) => {
   const [riwayat, setRiwayat] = useState<PembayaranItem[]>([]);
@@ -499,7 +668,7 @@ const TabPembayaran = ({
 
   const fetchPembayaran = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/customer/pembayaran`, {
+      const res = await axios.get(`${API}/customer/pembayaran?with_perbaikan=1`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setRiwayat(res.data?.riwayat ?? []);
@@ -527,8 +696,9 @@ const TabPembayaran = ({
   const isLunas =
     statusEfektif?.toLowerCase() === "lunas" ||
     (hargaEfektif > 0 && totalDibayar > 0 && totalDibayar >= hargaEfektif);
-  const isSelesai = isLunas && documentStatus?.toLowerCase() === "lengkap";
-
+  const hasActivePayPerbaikan = riwayat.some(
+    (r) => r.perlu_perbaikan || r.status === "perlu_perbaikan" || r.status_perbaikan === "perlu_perbaikan"
+  );
 
   const handleBuktiChange = (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -602,23 +772,32 @@ const TabPembayaran = ({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-
-      {/* 🎉 Selamat Card — muncul jika lunas + dokumen lengkap */}
-      {isSelesai && (
-        <SelamatCard token={token} nomorInvoice={nomorInvoice} />
+      {hasActivePayPerbaikan && (
+        <div className="portal-error" style={{ marginBottom: "0.25rem", display: "flex", alignItems: "center", gap: "0.45rem" }}>
+          <LuTriangleAlert size={16} strokeWidth={2} style={{ flexShrink: 0 }} />
+          <span>Terdapat bukti pembayaran yang memerlukan perbaikan dari Anda. Silakan lihat riwayat transaksi di bawah untuk mengunggah ulang bukti pembayaran.</span>
+        </div>
       )}
 
       {/* Progress bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem" }}>
-        <div className="section-title" style={{ margin: 0 }}>Progress Pembayaran</div>
+        <div className="section-title" style={{ margin: 0 }}>
+          <span>Progress Pembayaran</span>
+          {nomorInvoice && (
+            <span style={{ marginLeft: "0.5rem", fontSize: "0.75rem", fontWeight: 700, color: "#1a6b43", background: "#f0fdf4", padding: "0.15rem 0.5rem", borderRadius: 6, border: "1px solid #bbf7d0", fontFamily: "monospace" }}>
+              {nomorInvoice}
+            </span>
+          )}
+        </div>
         {onOpenInvoice && (
           <button
             type="button"
             className="portal-btn-invoice-inline"
             onClick={onOpenInvoice}
             title="Lihat Rincian Tagihan & Invoice"
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
           >
-            🧾 Lihat Invoice
+            <LuReceipt size={14} strokeWidth={2} /> Lihat Invoice
           </button>
         )}
       </div>
@@ -639,8 +818,8 @@ const TabPembayaran = ({
           <div className={`bayar-bar-fill ${isLunas ? "bayar-bar-full" : ""}`} style={{ width: `${pct}%` }} />
         </div>
         {isLunas && (
-          <div style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "#059669", fontWeight: 700, textAlign: "center" }}>
-            ✓ Pembayaran Lunas
+          <div style={{ marginTop: "0.6rem", fontSize: "0.8rem", color: "#059669", fontWeight: 700, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.3rem" }}>
+            <LuCheck size={14} strokeWidth={2.5} /> Pembayaran Lunas
           </div>
         )}
       </div>
@@ -656,7 +835,7 @@ const TabPembayaran = ({
           marginBottom: "1.5rem"
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#991b1b", fontWeight: 700, marginBottom: "0.4rem" }}>
-            <span>🚫</span>
+            <LuBan size={16} strokeWidth={2} />
             <span>Pendaftaran Dibatalkan</span>
           </div>
           <div style={{ fontSize: "0.85rem", color: "#b91c1c", lineHeight: 1.5 }}>
@@ -665,11 +844,17 @@ const TabPembayaran = ({
         </div>
       ) : !isLunas && (
         <form className="bayar-new-form" onSubmit={handleBayar} noValidate>
-          <div className="bayar-new-title">💳 Buat Pembayaran</div>
+          <div className="bayar-new-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            <LuCreditCard size={18} strokeWidth={2} color="#1a6b43" /> Buat Pembayaran
+          </div>
           <div className="bayar-new-sub">Transfer ke rekening berikut, lalu isi form dan upload bukti transfer.</div>
 
           {formError && <div className="portal-error">{formError}</div>}
-          {formSuccess && <div className="portal-success-msg">✓ {formSuccess}</div>}
+          {formSuccess && (
+            <div className="portal-success-msg" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuCheck size={15} strokeWidth={2.5} /> {formSuccess}
+            </div>
+          )}
 
           {/* Info Rekening Bank */}
           <BankInfoCard />
@@ -702,7 +887,9 @@ const TabPembayaran = ({
                     transition: "all 0.15s ease",
                   }}
                 >
-                  🏦 {b.label}
+                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "0.35rem" }}>
+                    <LuLandmark size={14} strokeWidth={2} /> {b.label}
+                  </span>
                 </button>
               );
             })}
@@ -745,26 +932,29 @@ const TabPembayaran = ({
               <img src={buktiPreview} alt="preview" className="bayar-bukti-preview" />
             ) : buktiFile ? (
               <div className="bayar-bukti-file-info">
-                <span style={{ fontSize: "1.5rem" }}>📄</span>
+                <LuFileText size={22} strokeWidth={1.8} color="#1a6b43" />
                 <span>{buktiFile.name}</span>
               </div>
             ) : (
               <>
-                <div className="bayar-bukti-icon">📷</div>
+                <div className="bayar-bukti-icon" style={{ display: "flex", justifyContent: "center", color: "#1a6b43" }}>
+                  <LuCamera size={26} strokeWidth={1.8} />
+                </div>
                 <div className="bayar-bukti-text">Klik untuk upload foto bukti transfer</div>
                 <div className="bayar-bukti-sub">JPG, PNG, PDF — maks 5MB</div>
               </>
             )}
           </div>
           {buktiFile && (
-            <div className="bayar-bukti-fname">
-              ✓ {buktiFile.name}
+            <div className="bayar-bukti-fname" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuCheck size={14} strokeWidth={2.5} /> {buktiFile.name}
               <button
                 type="button"
                 className="bayar-bukti-clear"
                 onClick={() => { setBuktiFile(null); setBuktiPreview(""); if (buktiRef.current) buktiRef.current.value = ""; }}
                 disabled={submitting}
-              >✕</button>
+                style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+              ><LuX size={13} strokeWidth={2.5} /></button>
             </div>
           )}
 
@@ -776,7 +966,7 @@ const TabPembayaran = ({
             >
               {submitting
                 ? <><div className="mini-spin" />Memproses...</>
-                : <>✅ Kirim Pembayaran &amp; Bukti</>}
+                : <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><LuCircleCheck size={15} strokeWidth={2.2} /> Kirim Pembayaran &amp; Bukti</span>}
             </button>
           </div>
         </form>
@@ -785,19 +975,45 @@ const TabPembayaran = ({
 
       {/* Riwayat */}
       <div>
-        <div className="section-title">
-          <span>🧾</span> Riwayat Pembayaran
+        <div className="section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+          <LuReceipt size={17} strokeWidth={2} color="#1a6b43" /> Riwayat Pembayaran
         </div>
         {riwayat.length === 0 ? (
           <div className="portal-empty">
-            <div className="portal-empty-icon">💰</div>
+            <div className="portal-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+              <LuBanknote size={32} strokeWidth={1.6} />
+            </div>
             <p>Belum ada pembayaran.</p>
           </div>
         ) : (
           <div className="riwayat-list">
-            {riwayat.map((p) => {
+            {riwayat.map((p, idx) => {
               const metodeLabel = getPortalPayMethodLabel(p);
               const isTunai = (p.metode_pembayaran || "").toLowerCase() === "tunai";
+              const fallbackPerbaikan = (itemsPerbaikan || []).find((it) => {
+                if (it.kategori?.toLowerCase() !== "pembayaran" || it.status === "diterima") return false;
+                if (it.target_id && it.target_id.toLowerCase() === p.id?.toLowerCase()) return true;
+                if (!it.target_id) {
+                  const hint = (it.nama_item || "").toLowerCase();
+                  if (hint.includes("dp") && idx === 0) return true;
+                  if (hint.includes("pelunasan") && idx > 0) return true;
+                  if (riwayat.length === 1 && idx === 0) return true;
+                }
+                return false;
+              });
+              const effStatusPerbaikan = p.status_perbaikan || fallbackPerbaikan?.status || "";
+              const effAlasanPerbaikan = p.alasan_perbaikan || fallbackPerbaikan?.alasan || "";
+              const isPerluPerbaikan =
+                Boolean(p.perlu_perbaikan) ||
+                p.status?.toLowerCase() === "perlu_perbaikan" ||
+                effStatusPerbaikan === "perlu_perbaikan";
+              const isSudahDiperbaiki = !isPerluPerbaikan && effStatusPerbaikan === "sudah_diperbaiki";
+              const effStatus = isPerluPerbaikan
+                ? "perlu_perbaikan"
+                : isSudahDiperbaiki
+                ? "pending"
+                : (p.status || "pending").toLowerCase();
+
               return (
               <div className="riwayat-item" key={p.id}>
                 <div className="riwayat-left">
@@ -819,32 +1035,47 @@ const TabPembayaran = ({
                       width: "fit-content",
                     }}
                   >
-                    <span>{isTunai ? "💵" : "🏦"}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center" }}>{isTunai ? <LuBanknote size={13} strokeWidth={2} /> : <LuLandmark size={13} strokeWidth={2} />}</span>
                     <span>{metodeLabel}</span>
                   </div>
                   <div className="riwayat-tanggal">{fmtDate(p.tanggal)}</div>
                 </div>
                 <div className="riwayat-right">
-                  <span className={`riwayat-status rs-${p.status?.toLowerCase()}`}>
-                    {p.status === "pending" ? "⏳ Menunggu Verifikasi" :
-                      p.status === "diterima" ? "✓ Diterima" : "✕ Ditolak"}
+                  <span className={`riwayat-status rs-${effStatus}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    {isPerluPerbaikan ? (
+                      <><LuTriangleAlert size={12} strokeWidth={2.2} /> Perlu Perbaikan</>
+                    ) : isSudahDiperbaiki ? (
+                      <><LuRefreshCw size={12} strokeWidth={2.2} /> Sudah Diperbaiki (Menunggu Verifikasi)</>
+                    ) : effStatus === "pending" ? (
+                      <><LuRefreshCw size={12} strokeWidth={2.2} /> Menunggu Verifikasi</>
+                    ) : effStatus === "diterima" ? (
+                      <><LuCheck size={12} strokeWidth={2.5} /> Diterima</>
+                    ) : (
+                      <><LuX size={12} strokeWidth={2.5} /> Ditolak</>
+                    )}
                   </span>
                   {p.bukti ? (
-                    <a href={p.bukti} target="_blank" rel="noreferrer" className="bukti-link">
-                      👁 Lihat
+                    <a href={p.bukti} target="_blank" rel="noreferrer" className="bukti-link" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      <LuEye size={13} strokeWidth={2} /> Lihat
                     </a>
-                  ) : p.status === "pending" && !isBatal ? (
-                    <button type="button" className="upload-bukti-btn" onClick={() => setUploadModalId(p.id)}>
-                      📤 Upload Bukti
+                  ) : effStatus === "pending" && !isBatal ? (
+                    <button type="button" className="upload-bukti-btn" onClick={() => setUploadModalId(p.id)} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      <LuUpload size={13} strokeWidth={2} /> Upload Bukti
                     </button>
                   ) : null}
-                  {p.status === "ditolak" && !isBatal && (
+                  {(effStatus === "ditolak" || isPerluPerbaikan) && !isBatal && (
                     <button type="button" className="btn-ganti" onClick={() => setUploadModalId(p.id)}>
-                      ↻ Ganti
+                      {isPerluPerbaikan ? "↻ Perbaiki Bukti" : "↻ Ganti"}
                     </button>
                   )}
                 </div>
-                {p.status === "ditolak" && p.alasan_penolakan && (
+                {isPerluPerbaikan && effAlasanPerbaikan && (
+                  <div className="alasan-perbaikan-box">
+                    <strong>Alasan Perbaikan (Administration Manager):</strong>
+                    <span>{effAlasanPerbaikan}</span>
+                  </div>
+                )}
+                {effStatus === "ditolak" && p.alasan_penolakan && (
                   <div className="alasan-penolakan">
                     <strong>Alasan penolakan:</strong>
                     <span>{p.alasan_penolakan}</span>
@@ -863,7 +1094,7 @@ const TabPembayaran = ({
           pembayaranId={uploadModalId}
           token={token}
           onClose={() => setUploadModalId(null)}
-          onDone={() => { setUploadModalId(null); fetchPembayaran(); }}
+          onDone={() => { setUploadModalId(null); fetchPembayaran(); onRefreshDashboard?.(); }}
         />
       )}
     </div>
@@ -872,12 +1103,25 @@ const TabPembayaran = ({
 
 // ── Tab Dokumen ───────────────────────────────────────────────────────────────
 
+const normalizePortalDocCanonical = (jenis?: string): string => {
+  const k = (jenis || "").trim().toLowerCase().replace(/[-\s]+/g, "_");
+  if (k === "paspor" || k === "passport") return "paspor";
+  if (k === "ktp") return "ktp";
+  if (k === "kartu_keluarga" || k === "kk") return "kartu_keluarga";
+  if (k === "akta_lahir" || k === "akte_kelahiran" || k === "akta" || k === "akte") return "akta_lahir";
+  if (k === "vaksin" || k === "vaksinasi") return "vaksin";
+  if (k === "foto" || k === "pas_foto" || k === "pasfoto") return "pas_foto";
+  return k;
+};
+
 const TabDokumen = ({
   token,
+  itemsPerbaikan = [],
   onRefreshDashboard,
   isBatal = false,
 }: {
   token: string;
+  itemsPerbaikan?: DashboardData["items_perbaikan"];
   onRefreshDashboard?: () => void;
   isBatal?: boolean;
 }) => {
@@ -893,7 +1137,7 @@ const TabDokumen = ({
 
   const fetchDokumen = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/customer/dokumen`, {
+      const res = await axios.get(`${API}/customer/dokumen?with_perbaikan=1`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setDokumenList(res.data?.dokumen ?? []);
@@ -906,11 +1150,23 @@ const TabDokumen = ({
 
   const checkDpStatus = useCallback(async () => {
     try {
-      const res = await axios.get(`${API}/customer/pembayaran`, {
+      const res = await axios.get(`${API}/customer/pembayaran?with_perbaikan=1`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const riwayat: PembayaranItem[] = res.data?.riwayat ?? [];
-      setDpDiterima(riwayat.some((p) => p.status === "diterima" && p.jumlah >= 5_000_000));
+      const payStatus = (res.data?.payment_status || "").toLowerCase();
+      const hasValidDp =
+        payStatus === "dp" ||
+        payStatus === "lunas" ||
+        riwayat.some(
+          (p) =>
+            (p.status === "diterima" ||
+              p.status_admin === "diterima" ||
+              p.status === "perlu_perbaikan" ||
+              p.status_perbaikan === "sudah_diperbaiki") &&
+            p.jumlah >= 5_000_000
+        );
+      setDpDiterima(hasValidDp);
     } catch {
       setDpDiterima(false);
     }
@@ -989,14 +1245,50 @@ const TabDokumen = ({
     }
   };
 
-  // Pisahkan dokumen persyaratan vs dokumen perjalanan
-  const persyaratanList = dokumenList.filter((d) => !isTravelDoc(d.jenis));
+  // Pisahkan dokumen persyaratan vs dokumen perjalanan dan sinkronkan status perbaikan
+  const persyaratanList = dokumenList
+    .filter((d) => !isTravelDoc(d.jenis))
+    .map((d) => {
+      const fallbackPerbaikan = (itemsPerbaikan || []).find((it) => {
+        if (it.kategori?.toLowerCase() !== "dokumen" || it.status === "diterima") return false;
+        if (it.target_id && it.target_id.toLowerCase() === d.id?.toLowerCase()) return true;
+        const itemCanonical = normalizePortalDocCanonical(it.jenis_dokumen || it.nama_item);
+        const docCanonical = normalizePortalDocCanonical(d.jenis);
+        return Boolean(itemCanonical && docCanonical && itemCanonical === docCanonical);
+      });
+      const effStatusPerbaikan = d.status_perbaikan || fallbackPerbaikan?.status || "";
+      const effAlasanPerbaikan = d.alasan_perbaikan || fallbackPerbaikan?.alasan || "";
+      const isPerluPerbaikan =
+        Boolean(d.perlu_perbaikan) ||
+        d.status?.toLowerCase() === "perlu_perbaikan" ||
+        effStatusPerbaikan === "perlu_perbaikan";
+      const isSudahDiperbaiki = !isPerluPerbaikan && effStatusPerbaikan === "sudah_diperbaiki";
+      const effStatus = isPerluPerbaikan
+        ? "perlu_perbaikan"
+        : isSudahDiperbaiki
+        ? "pending"
+        : (d.status || "pending").toLowerCase();
+
+      return {
+        ...d,
+        status: effStatus,
+        status_perbaikan: effStatusPerbaikan,
+        alasan_perbaikan: effAlasanPerbaikan,
+        perlu_perbaikan: isPerluPerbaikan,
+      };
+    });
   const travelDocsMap = new Map(
     dokumenList.filter((d) => isTravelDoc(d.jenis)).map((d) => [d.jenis.toLowerCase(), d])
   );
 
-  // Map uploaded requirement docs
-  const uploadedMap = new Map(persyaratanList.map((d) => [d.jenis.toLowerCase(), d]));
+  // Map uploaded requirement docs (pertahankan dokumen paling baru untuk setiap jenis)
+  const uploadedMap = new Map<string, DokumenItem>();
+  for (const d of persyaratanList) {
+    const k = d.jenis.toLowerCase();
+    if (!uploadedMap.has(k)) {
+      uploadedMap.set(k, d);
+    }
+  }
   const getUploadedDoc = (key: string) => {
     const k = key.toLowerCase();
     return uploadedMap.get(k)
@@ -1008,12 +1300,12 @@ const TabDokumen = ({
   };
   const wajibDone = DOK_TYPES.filter((t) => t.wajib).every((t) => {
     const d = getUploadedDoc(t.key);
-    return d && d.status !== "ditolak";
+    return Boolean(d && d.status !== "ditolak" && d.status !== "perlu_perbaikan" && !d.perlu_perbaikan);
   });
 
   const getDokIcon = (jenis: string) => {
     const t = DOK_TYPES.find((d) => d.key === jenis);
-    return t?.icon ?? "📄";
+    return t?.icon ?? <LuFileText size={16} strokeWidth={1.9} />;
   };
 
   // Label display untuk jenis dokumen (backward-compat: "foto" lama → "Pas Foto")
@@ -1056,7 +1348,7 @@ const TabDokumen = ({
           paddingBottom: "0.5rem",
           borderBottom: "2px solid #e2e8f0",
         }}>
-          <span>📋</span> Dokumen Persyaratan
+          <LuClipboardList size={18} strokeWidth={2} color="#1a6b43" /> Dokumen Persyaratan
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
@@ -1071,7 +1363,7 @@ const TabDokumen = ({
               gap: "0.875rem",
               alignItems: "flex-start",
             }}>
-              <span style={{ fontSize: "1.5rem", flexShrink: 0 }}>🔒</span>
+              <span style={{ flexShrink: 0, color: "#d97706", marginTop: 2 }}><LuLock size={20} strokeWidth={2} /></span>
               <div>
                 <div style={{ fontWeight: 700, color: "#92400e", fontSize: "0.9rem", marginBottom: "0.3rem" }}>
                   Syarat Upload Dokumen Persyaratan
@@ -1081,8 +1373,8 @@ const TabDokumen = ({
                   <strong>pembayaran DP pertama sebesar minimal Rp5.000.000</strong>{" "}
                   telah diverifikasi oleh admin Bonita.
                 </div>
-                <div style={{ marginTop: "0.6rem", fontSize: "0.78rem", color: "#b45309", fontWeight: 600 }}>
-                  ⏳ Menunggu verifikasi pembayaran DP oleh admin...
+                <div style={{ marginTop: "0.6rem", fontSize: "0.78rem", color: "#b45309", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuRefreshCw size={13} strokeWidth={2} /> Menunggu verifikasi pembayaran DP oleh admin...
                 </div>
               </div>
             </div>
@@ -1099,30 +1391,41 @@ const TabDokumen = ({
               color: "#065f46",
               fontWeight: 600,
             }}>
-              <span style={{ fontSize: "1.2rem" }}>✅</span>
+              <LuCircleCheck size={18} strokeWidth={2.2} color="#059669" style={{ flexShrink: 0 }} />
               Pembayaran DP telah diverifikasi. Anda dapat mengunggah dokumen persyaratan.
             </div>
           )}
 
           {/* Info dokumen wajib */}
           <div className="dokumen-wajib-info">
-            <strong>📋 Dokumen Wajib</strong>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuClipboardList size={15} strokeWidth={2} color="#1a6b43" /> Dokumen Wajib
+            </strong>
             Upload dokumen berikut untuk melengkapi berkas Anda.
             <div className="dokumen-wajib-list">
               {DOK_TYPES.filter((t) => t.wajib).map((t) => {
                 const uploaded = getUploadedDoc(t.key);
-                const cls = !uploaded ? "missing" : uploaded.status === "ditolak" ? "missing" : "done";
+                const isRev = Boolean(
+                  uploaded && (uploaded.status === "perlu_perbaikan" || uploaded.perlu_perbaikan)
+                );
+                const cls = !uploaded
+                  ? "missing"
+                  : isRev
+                  ? "revisi"
+                  : uploaded.status === "ditolak"
+                  ? "missing"
+                  : "done";
                 return (
-                  <span key={t.key} className={`dokumen-wajib-tag ${cls}`}>
+                  <span key={t.key} className={`dokumen-wajib-tag ${cls}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
                     {t.icon} {t.label}
-                    {cls === "done" ? " ✓" : " ✗"}
+                    {cls === "done" ? <LuCheck size={12} strokeWidth={2.5} /> : cls === "revisi" ? <><LuTriangleAlert size={12} strokeWidth={2.2} /> Perlu Perbaikan</> : <LuX size={12} strokeWidth={2.5} />}
                   </span>
                 );
               })}
             </div>
             {wajibDone && (
-              <div style={{ marginTop: "0.5rem", fontWeight: 700, color: "#059669" }}>
-                ✓ Semua dokumen wajib telah diupload!
+              <div style={{ marginTop: "0.5rem", fontWeight: 700, color: "#059669", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuCheck size={15} strokeWidth={2.5} /> Semua dokumen wajib telah diupload!
               </div>
             )}
           </div>
@@ -1131,7 +1434,7 @@ const TabDokumen = ({
           {isBatal ? (
             <div className="dokumen-upload-card" style={{ background: "#fef2f2", border: "1.5px dashed #fca5a5" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#991b1b", fontWeight: 700, marginBottom: "0.4rem" }}>
-                <span>🚫</span>
+                <LuBan size={16} strokeWidth={2} />
                 <span>Pendaftaran Telah Dibatalkan</span>
               </div>
               <div style={{ fontSize: "0.85rem", color: "#b91c1c", lineHeight: 1.5 }}>
@@ -1140,7 +1443,9 @@ const TabDokumen = ({
             </div>
           ) : (
             <div className="dokumen-upload-card" style={!dpDiterima ? { opacity: 0.85 } : {}}>
-              <div className="dokumen-upload-title">📤 Upload Dokumen Persyaratan</div>
+              <div className="dokumen-upload-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuUpload size={17} strokeWidth={2} color="#1a6b43" /> Upload Dokumen Persyaratan
+              </div>
 
               {!dpDiterima && (
                 <div style={{
@@ -1148,7 +1453,8 @@ const TabDokumen = ({
                   padding: "0.7rem 1rem", fontSize: "0.82rem", color: "#92400e",
                   marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.5rem",
                 }}>
-                  🔒 Dokumen baru dapat diunggah setelah pembayaran DP pertama diverifikasi oleh admin.
+                  <LuLock size={15} strokeWidth={2} style={{ flexShrink: 0 }} />
+                  <span>Dokumen baru dapat diunggah setelah pembayaran DP pertama diverifikasi oleh admin.</span>
                 </div>
               )}
 
@@ -1171,17 +1477,25 @@ const TabDokumen = ({
               <div className="dokumen-drop-area" style={!dpDiterima ? { pointerEvents: "none", opacity: 0.5 } : {}}>
                 <input type="file" accept="image/*,.pdf" onChange={handleFileChange} ref={fileRef} disabled={!dpDiterima} />
                 {file ? (
-                  <div className="dokumen-file-selected">📎 {file.name}</div>
+                  <div className="dokumen-file-selected" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuPaperclip size={14} strokeWidth={2} /> {file.name}
+                  </div>
                 ) : (
                   <>
-                    <div className="dokumen-drop-icon">📁</div>
+                    <div className="dokumen-drop-icon" style={{ display: "flex", justifyContent: "center", color: "#1a6b43" }}>
+                      <LuFolderOpen size={26} strokeWidth={1.8} />
+                    </div>
                     <div className="dokumen-drop-text">Klik untuk pilih file (JPG, PNG, PDF)</div>
                   </>
                 )}
               </div>
 
               {uploadError && <div className="portal-error" style={{ marginBottom: "0.875rem" }}>{uploadError}</div>}
-              {uploadSuccess && <div className="portal-success-msg" style={{ marginBottom: "0.875rem" }}>✓ {uploadSuccess}</div>}
+              {uploadSuccess && (
+                <div className="portal-success-msg" style={{ marginBottom: "0.875rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuCheck size={15} strokeWidth={2.5} /> {uploadSuccess}
+                </div>
+              )}
 
               <button
                 className="dokumen-submit-btn"
@@ -1189,19 +1503,21 @@ const TabDokumen = ({
                 disabled={uploading || !file || !dpDiterima}
                 style={!dpDiterima ? { opacity: 0.6, cursor: "not-allowed" } : {}}
               >
-                {uploading ? <><div className="mini-spin" />Mengupload...</> : <>📤 Upload Dokumen</>}
+                {uploading ? <><div className="mini-spin" />Mengupload...</> : <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><LuUpload size={14} strokeWidth={2} /> Upload Dokumen</span>}
               </button>
             </div>
           )}
 
           {/* Daftar dokumen persyaratan */}
           <div>
-            <div className="section-title" style={{ fontSize: "0.95rem" }}>
-              <span>📂</span> Berkas Persyaratan Terunggah ({persyaratanList.length})
+            <div className="section-title" style={{ fontSize: "0.95rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuFolderOpen size={16} strokeWidth={2} color="#1a6b43" /> Berkas Persyaratan Terunggah ({persyaratanList.length})
             </div>
             {persyaratanList.length === 0 ? (
               <div className="portal-empty">
-                <div className="portal-empty-icon">📁</div>
+                <div className="portal-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+                  <LuFolderOpen size={30} strokeWidth={1.6} />
+                </div>
                 <p>Belum ada dokumen persyaratan diupload.</p>
               </div>
             ) : (
@@ -1224,24 +1540,43 @@ const TabDokumen = ({
                         <div className="dokumen-tanggal">{fmtDate(d.uploaded_at)}</div>
                       </div>
                     </div>
-                    <span className={`dokumen-status ds-${d.status?.toLowerCase()}`}>
-                      {d.status === "pending" ? "⏳ Menunggu Verifikasi" :
-                        d.status === "diterima" ? "✓ Diterima" : "✕ Ditolak"}
+                    <span className={`dokumen-status ds-${d.status?.toLowerCase()}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      {d.status === "perlu_perbaikan" || d.perlu_perbaikan ? (
+                        <><LuTriangleAlert size={12} strokeWidth={2.2} /> Perlu Perbaikan</>
+                      ) : d.status_perbaikan === "sudah_diperbaiki" ? (
+                        <><LuRefreshCw size={12} strokeWidth={2.2} /> Sudah Diperbaiki (Menunggu Verifikasi)</>
+                      ) : d.status === "pending" ? (
+                        <><LuRefreshCw size={12} strokeWidth={2.2} /> Menunggu Verifikasi</>
+                      ) : d.status === "diterima" ? (
+                        <><LuCheck size={12} strokeWidth={2.5} /> Diterima</>
+                      ) : (
+                        <><LuX size={12} strokeWidth={2.5} /> Ditolak</>
+                      )}
                     </span>
                     {d.file && (
-                      <a href={d.file} target="_blank" rel="noreferrer" className="dokumen-view-link">
-                        👁 Lihat
+                      <a href={d.file} target="_blank" rel="noreferrer" className="dokumen-view-link" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuEye size={13} strokeWidth={2} /> Lihat
                       </a>
                     )}
-                    {d.status === "ditolak" && !isBatal && (
+                    {(d.status === "ditolak" || d.status === "perlu_perbaikan" || d.perlu_perbaikan) && !isBatal && (
                       <button
                         type="button"
                         className="btn-ganti"
                         onClick={() => startReplace(d)}
                         disabled={replacingId === d.id}
                       >
-                        {replacingId === d.id ? "Mengupload..." : "↻ Ganti"}
+                        {replacingId === d.id
+                          ? "Mengupload..."
+                          : d.status === "perlu_perbaikan" || d.perlu_perbaikan
+                          ? "↻ Perbaiki Dokumen"
+                          : "↻ Ganti"}
                       </button>
+                    )}
+                    {(d.status === "perlu_perbaikan" || d.perlu_perbaikan) && d.alasan_perbaikan && (
+                      <div className="alasan-perbaikan-box">
+                        <strong>Alasan Perbaikan (Administration Manager):</strong>
+                        <span>{d.alasan_perbaikan}</span>
+                      </div>
                     )}
                     {d.status === "ditolak" && d.alasan_penolakan && (
                       <div className="alasan-penolakan">
@@ -1272,7 +1607,7 @@ const TabDokumen = ({
           paddingBottom: "0.5rem",
           borderBottom: "2px solid #e2e8f0",
         }}>
-          <span>✈️</span> Dokumen Perjalanan
+          <LuPlane size={18} strokeWidth={2} color="#1a6b43" /> Dokumen Perjalanan
         </div>
         <p style={{ fontSize: "0.82rem", color: "#64748b", margin: "0 0 1rem 0", lineHeight: 1.5 }}>
           Dokumen perjalanan (Visa, Tiket Pesawat, dan Nusuk) diterbitkan dan disediakan oleh pihak Bonita Umrah.
@@ -1327,8 +1662,11 @@ const TabDokumen = ({
                     background: isAvailable ? "#dcfce7" : "#f1f5f9",
                     color: isAvailable ? "#15803d" : "#64748b",
                     border: isAvailable ? "1px solid #bbf7d0" : "1px solid #e2e8f0",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.25rem",
                   }}>
-                    {isAvailable ? "✓ Tersedia" : "Belum Tersedia"}
+                    {isAvailable ? <><LuCheck size={12} strokeWidth={2.5} /> Tersedia</> : "Belum Tersedia"}
                   </span>
                 </div>
 
@@ -1344,7 +1682,7 @@ const TabDokumen = ({
                     gap: "0.5rem",
                     lineHeight: 1.5,
                   }}>
-                    <span style={{ flexShrink: 0 }}>ℹ️</span>
+                    <span style={{ flexShrink: 0, display: "inline-flex", color: "#64748b" }}><LuInfo size={15} strokeWidth={2} /></span>
                     <span>Dokumen belum tersedia. Dokumen akan tersedia setelah disediakan oleh pihak Bonita Umrah.</span>
                   </div>
                 ) : (
@@ -1358,7 +1696,7 @@ const TabDokumen = ({
                     borderTop: "1px solid #f1f5f9",
                   }}>
                     <div style={{ fontSize: "0.8rem", color: "#475569", display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
-                      <span>📎</span>
+                      <LuPaperclip size={14} strokeWidth={2} color="#64748b" />
                       <strong style={{ color: "#1e293b", wordBreak: "break-all" }}>{fileName}</strong>
                       {doc.uploaded_at && (
                         <span style={{ color: "#94a3b8", fontSize: "0.75rem" }}>
@@ -1382,7 +1720,7 @@ const TabDokumen = ({
                           fontWeight: 700,
                         }}
                       >
-                        👁 Lihat
+                        <LuEye size={13} strokeWidth={2} /> Lihat
                       </a>
                       <button
                         type="button"
@@ -1402,7 +1740,7 @@ const TabDokumen = ({
                           transition: "all 0.15s",
                         }}
                       >
-                        📥 Download
+                        <LuDownload size={13} strokeWidth={2} /> Download
                       </button>
                     </div>
                   </div>
@@ -1494,7 +1832,9 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
         {/* Modal Header */}
         <div className="invoice-modal-header">
           <div className="invoice-modal-header-left">
-            <div className="invoice-modal-badge-icon">🧾</div>
+            <div className="invoice-modal-badge-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <LuReceipt size={20} strokeWidth={2} />
+            </div>
             <div>
               <div className="invoice-modal-title">Invoice Pendaftaran</div>
               <div className="invoice-modal-subtitle">
@@ -1508,7 +1848,7 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
             onClick={onClose}
             aria-label="Tutup"
           >
-            ✕
+            <LuX size={16} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -1536,8 +1876,8 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
 
           {/* Section: Data Jamaah */}
           <div className="invoice-section">
-            <div className="invoice-section-title">
-              <span>👤</span> Informasi Jamaah
+            <div className="invoice-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuUserRound size={15} strokeWidth={2} color="#1a6b43" /> Informasi Jamaah
             </div>
             <div className="invoice-grid-2">
               <div className="invoice-data-item">
@@ -1565,8 +1905,8 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
 
           {/* Section: Data Paket */}
           <div className="invoice-section">
-            <div className="invoice-section-title">
-              <span>🕋</span> Informasi Paket Umrah
+            <div className="invoice-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuBuilding2 size={15} strokeWidth={2} color="#1a6b43" /> Informasi Paket Umrah
             </div>
             <div className="invoice-grid-2">
               <div className="invoice-data-item">
@@ -1590,8 +1930,8 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
 
           {/* Section: Rincian Tagihan */}
           <div className="invoice-section">
-            <div className="invoice-section-title">
-              <span>💰</span> Rincian Tagihan
+            <div className="invoice-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuBanknote size={15} strokeWidth={2} color="#1a6b43" /> Rincian Tagihan
             </div>
             <div className="invoice-bill-box">
               <div className="invoice-bill-row">
@@ -1626,7 +1966,9 @@ const InvoiceModal = ({ dashData, token, onClose }: InvoiceModalProps) => {
             {downloading ? (
               <><div className="mini-spin" /> Membuka Dokumen...</>
             ) : (
-              <>🖨️ Cetak / Buka Dokumen Resmi</>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuPrinter size={15} strokeWidth={2} /> Cetak / Buka Dokumen Resmi
+              </span>
             )}
           </button>
           <button
@@ -1675,7 +2017,14 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
   const tanggalDaftar = pendaftaran?.tanggal_daftar || dashData?.tanggal_daftar;
   const statusPendaftaran = pendaftaran?.status || dashData?.status || "proses";
   const paymentStatus = pendaftaran?.payment_status || dashData?.payment_status || "belum";
-  const documentStatus = pendaftaran?.document_status || dashData?.document_status || "belum";
+  const hasActiveDocPerbaikan = (dashData?.items_perbaikan ?? []).some(
+    (it) => it.kategori?.toLowerCase() === "dokumen" && it.status === "perlu_perbaikan"
+  );
+  const documentStatus = hasActiveDocPerbaikan
+    ? "revisi"
+    : pendaftaran?.document_status || dashData?.document_status || "belum";
+  const isSiapBerangkat = (statusPendaftaran || "").toLowerCase() === "siap_berangkat";
+  const nomorInvoice = dashData?.nomor_invoice || dashData?.invoice?.nomor_invoice || "";
 
   // Data Jamaah
   const nama = customer?.nama || dashData?.nama || "-";
@@ -1874,19 +2223,37 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
 
   return (
     <div className="tab-jamaah-container">
+      {/* ── Banner Sukses (Jika Siap Berangkat) atau Journey Card ── */}
+      {isSiapBerangkat ? (
+        <SelamatCard
+          token={token}
+          nomorInvoice={nomorInvoice}
+          onOpenInvoice={onOpenInvoice}
+        />
+      ) : statusPendaftaran !== "batal" && statusPendaftaran !== "kadaluarsa" ? (
+        <RegistrationJourneyCard
+          statusPendaftaran={statusPendaftaran}
+          paymentStatus={paymentStatus}
+          documentStatus={documentStatus}
+        />
+      ) : null}
+
       {/* ── 1. Ringkasan Pendaftaran ── */}
       <div className="portal-section-card">
         <div className="portal-card-header-bar">
           <div className="portal-card-title">
-            <span className="portal-card-icon">📋</span>
+            <span className="portal-card-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+              <LuClipboardList size={18} strokeWidth={2} />
+            </span>
             <span>Ringkasan Pendaftaran</span>
           </div>
           <button
             type="button"
             className="portal-btn-invoice-action"
             onClick={onOpenInvoice}
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
           >
-            🧾 Lihat Invoice
+            <LuReceipt size={14} strokeWidth={2} /> Lihat Invoice
           </button>
         </div>
 
@@ -1901,7 +2268,15 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
                 onClick={handleCopyNomor}
                 title="Salin Nomor"
               >
-                {copied ? "✓ Tersalin" : "📋 Salin"}
+                {copied ? (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <LuCheck size={12} strokeWidth={2.5} /> Tersalin
+                  </span>
+                ) : (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <LuCopy size={12} strokeWidth={2} /> Salin
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -1958,7 +2333,9 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
       <div className="portal-section-card">
         <div className="portal-card-header-bar">
           <div className="portal-card-title">
-            <span className="portal-card-icon">🕋</span>
+            <span className="portal-card-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+              <LuBuilding2 size={18} strokeWidth={2} />
+            </span>
             <span>Paket Umrah yang Diambil</span>
           </div>
         </div>
@@ -1992,7 +2369,9 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
 
             <div className="paket-portal-specs">
               <div className="paket-portal-spec-item">
-                <span className="paket-spec-icon">📅</span>
+                <span className="paket-spec-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+                  <LuCalendarDays size={16} strokeWidth={2} />
+                </span>
                 <div>
                   <div className="paket-spec-label">Keberangkatan</div>
                   <div className="paket-spec-val">{fmtDate(tglBerangkat)}</div>
@@ -2000,7 +2379,9 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
               </div>
 
               <div className="paket-portal-spec-item">
-                <span className="paket-spec-icon">⏳</span>
+                <span className="paket-spec-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+                  <LuRefreshCw size={16} strokeWidth={2} />
+                </span>
                 <div>
                   <div className="paket-spec-label">Durasi</div>
                   <div className="paket-spec-val">{durasi}</div>
@@ -2019,23 +2400,49 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
       <div className="portal-section-card">
         <div className="portal-card-header-bar">
           <div className="portal-card-title">
-            <span className="portal-card-icon">👤</span>
+            <span className="portal-card-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+              <LuUserRound size={18} strokeWidth={2} />
+            </span>
             <span>Data Diri Jamaah</span>
           </div>
           {!isEditing && statusPendaftaran !== "batal" && (
             <button
               type="button"
-              className="portal-btn-invoice-action"
+              className={dashData?.biodata_perlu_perbaikan ? "portal-btn-perbaikan-action" : "portal-btn-invoice-action"}
               onClick={handleOpenEdit}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
             >
-              ✏️ Edit Data Jamaah
+              <LuPencil size={13} strokeWidth={2} />
+              {dashData?.biodata_perlu_perbaikan ? "Perbaiki Data Jamaah" : "Edit Data Jamaah"}
             </button>
           )}
         </div>
 
+        {dashData?.biodata_perlu_perbaikan && (
+          <div
+            style={{
+              margin: "0 1.25rem 1rem",
+              padding: "0.85rem 1.1rem",
+              background: "#fffbeb",
+              border: "1.5px solid #f59e0b",
+              borderRadius: 10,
+              fontSize: "0.84rem",
+              color: "#92400e",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontWeight: 700, fontSize: "0.88rem", marginBottom: 3 }}>
+              <LuTriangleAlert size={16} strokeWidth={2} />
+              <span>Permintaan Perbaikan Biodata oleh Administration Manager</span>
+            </div>
+            <div style={{ color: "#78350f", lineHeight: 1.5 }}>
+              <strong>Alasan Perbaikan:</strong> {dashData.alasan_perbaikan_biodata || "Silakan periksa dan perbarui data diri Anda sesuai instruksi manager."}
+            </div>
+          </div>
+        )}
+
         {editSuccessMsg && !isEditing && (
-          <div className="portal-success-msg" style={{ marginBottom: "1rem" }}>
-            <span>✅</span>
+          <div className="portal-success-msg" style={{ marginBottom: "1rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
+            <LuCircleCheck size={16} strokeWidth={2} />
             <span>{editSuccessMsg}</span>
           </div>
         )}
@@ -2043,8 +2450,8 @@ const TabDataJamaah = ({ dashData, token, onOpenInvoice, onCustomerUpdated }: Ta
         {isEditing ? (
           <form className="portal-edit-jamaah-form" onSubmit={handleSaveEdit} noValidate>
             {editError && (
-              <div className="portal-error" style={{ marginBottom: 0 }}>
-                <span>⚠️</span>
+              <div className="portal-error" style={{ marginBottom: 0, display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuTriangleAlert size={15} strokeWidth={2} />
                 <span>{editError}</span>
               </div>
             )}
@@ -2393,6 +2800,15 @@ const Portal = () => {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showMyReviewsModal, setShowMyReviewsModal] = useState(false);
   const [loadingDash, setLoadingDash] = useState(false);
+  const [headerCopied, setHeaderCopied] = useState(false);
+
+  const handleCopyHeaderNomor = () => {
+    if (nomor) {
+      navigator.clipboard.writeText(nomor);
+      setHeaderCopied(true);
+      setTimeout(() => setHeaderCopied(false), 2000);
+    }
+  };
 
   // ── Countdown for resend ──
   useEffect(() => {
@@ -2407,7 +2823,7 @@ const Portal = () => {
     try {
       // GET /customer/pembayaran untuk ambil info paket via pendaftaran
       const [dashRes] = await Promise.all([
-        axios.get(`${API}/customer/dashboard`, {
+        axios.get(`${API}/customer/dashboard?with_perbaikan=1`, {
           headers: { Authorization: `Bearer ${t}` },
         }),
       ]);
@@ -2510,49 +2926,91 @@ const Portal = () => {
   if (step === "input-nomor") {
     return (
       <div className="portal-page">
-        <div className="portal-container">
-          <div className="portal-hero">
-            <div className="portal-hero-icon">🕌</div>
-            <h1>Portal Jamaah</h1>
-            <p>Masukkan nomor pendaftaran Anda untuk melakukan pembayaran dan mengunggah dokumen.</p>
+        <div className="portal-hero-banner">
+          <div className="portal-hero-container">
+            <div className="portal-hero-badge">
+              <span /> Layanan Jamaah
+            </div>
+            <h1>Portal Resmi <span>Jamaah Bonita Umrah</span></h1>
+            <p>Masukkan nomor pendaftaran Anda untuk melakukan pembayaran dan mengunggah dokumen perjalanan.</p>
           </div>
+        </div>
 
+        <div className="portal-container login-container">
           <div className="portal-card">
             <div className="portal-login">
-              <div className="portal-login-title">Masuk ke Portal</div>
-              <div className="portal-login-sub">
-                Nomor pendaftaran akan muncul setelah anda mendaftar Umrah.
-                Format: <strong>UMR-YYYYMMDD-XXXX</strong> (contoh: UMR-20261022-A7K2)
+              {/* ── Sisi Kiri: Branding ── */}
+              <div className="portal-login-left">
+                <div className="portal-login-brand">
+                  <span className="portal-login-kaaba" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#e8c97e" }}>
+                    <LuBuilding2 size={32} strokeWidth={1.8} />
+                  </span>
+                  <div className="portal-login-brand-title">
+                    Portal Resmi<br /><span>Jamaah Bonita Umrah</span>
+                  </div>
+                  <div className="portal-login-brand-desc">
+                    Pantau status pendaftaran, lakukan pembayaran, dan kelola dokumen perjalanan umrah Anda dengan mudah.
+                  </div>
+                </div>
+                <div className="portal-login-features">
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuCreditCard size={16} strokeWidth={2} /></div>
+                    <span>Pembayaran DP &amp; Pelunasan Online</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuFileText size={16} strokeWidth={2} /></div>
+                    <span>Unggah &amp; Pantau Dokumen Perjalanan</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuBell size={16} strokeWidth={2} /></div>
+                    <span>Notifikasi Status Pendaftaran Real-time</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuLock size={16} strokeWidth={2} /></div>
+                    <span>Akses Aman Melalui Verifikasi OTP Email</span>
+                  </div>
+                </div>
               </div>
 
-              {error && <div className="portal-error">{error}</div>}
-
-              <form onSubmit={handleRequestOtp} noValidate>
-                <div className="portal-form-field">
-                  <label className="portal-label" htmlFor="nomor-daftar">Nomor Pendaftaran</label>
-                  <input
-                    id="nomor-daftar"
-                    className="portal-input"
-                    type="text"
-                    placeholder="Contoh: UMR-20261022-A7K2"
-                    value={nomor}
-                    onChange={(e) => setNomor(e.target.value.toUpperCase())}
-                    disabled={loadingOtp}
-                    style={{ textTransform: "uppercase" }}
-                  />
+              {/* ── Sisi Kanan: Form ── */}
+              <div className="portal-login-right">
+                <div className="portal-login-title">Masuk ke Portal Jamaah</div>
+                <div className="portal-login-sub">
+                  Masukkan nomor pendaftaran yang Anda terima setelah mendaftar paket Umrah.
+                  <div className="portal-login-format-hint" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuClipboardList size={14} strokeWidth={2} /> Format: UMR-YYYYMMDD-XXXX
+                  </div>
                 </div>
-                <button type="submit" className="portal-btn-primary" disabled={loadingOtp || !nomor.trim()}>
-                  {loadingOtp ? <><div className="mini-spin" />Mengirim OTP...</> : <>Kirim OTP ke Email →</>}
-                </button>
-              </form>
-            </div>
-          </div>
 
-          <div style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.82rem", color: "#94a3b8" }}>
-            Belum punya nomor pendaftaran?{" "}
-            <a href="/daftar" style={{ color: "#4f46e5", fontWeight: 600, textDecoration: "none" }}>
-              Daftar sekarang →
-            </a>
+                {error && <div className="portal-error">{error}</div>}
+
+                <form onSubmit={handleRequestOtp} noValidate>
+                  <div className="portal-form-field">
+                    <label className="portal-label" htmlFor="nomor-daftar">Nomor Pendaftaran</label>
+                    <input
+                      id="nomor-daftar"
+                      className="portal-input"
+                      type="text"
+                      placeholder="Contoh: UMR-20261022-A7K2"
+                      value={nomor}
+                      onChange={(e) => setNomor(e.target.value.toUpperCase())}
+                      disabled={loadingOtp}
+                      style={{ textTransform: "uppercase" }}
+                    />
+                  </div>
+                  <button type="submit" className="portal-btn-primary" disabled={loadingOtp || !nomor.trim()}>
+                    {loadingOtp ? <><div className="mini-spin" />Mengirim OTP...</> : <>Kirim OTP ke Email →</>}
+                  </button>
+                </form>
+
+                <div style={{ textAlign: "center", marginTop: "1.5rem", fontSize: "0.82rem", color: "#94a3b8" }}>
+                  Belum memiliki nomor pendaftaran?{" "}
+                  <a href="/daftar" style={{ color: "#1a6b43", fontWeight: 700, textDecoration: "none" }}>
+                    Daftar Umrah Sekarang →
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -2564,55 +3022,104 @@ const Portal = () => {
   if (step === "input-otp") {
     return (
       <div className="portal-page">
-        <div className="portal-container">
-          <div className="portal-hero">
-            <div className="portal-hero-icon">📨</div>
-            <h1>Verifikasi OTP</h1>
-            <p>OTP 6 digit telah dikirimkan ke email yang Anda daftarkan.</p>
+        <div className="portal-hero-banner">
+          <div className="portal-hero-container">
+            <div className="portal-hero-badge">
+              <span /> Verifikasi Keamanan
+            </div>
+            <h1>Verifikasi <span>Kode OTP</span></h1>
+            <p>Kode OTP 6-digit telah dikirimkan ke alamat email resmi yang Anda daftarkan.</p>
           </div>
+        </div>
 
+        <div className="portal-container login-container">
           <div className="portal-card">
-            <div className="portal-login">
-              <div className="portal-login-title">Masukkan Kode OTP</div>
-              <div className="portal-login-sub">
-                {otpSent && (
-                  <>OTP dikirim ke email yang terdaftar pada nomor <strong>{nomor}</strong>. Berlaku 5 menit.</>
-                )}
-              </div>
-
-              {error && <div className="portal-error">{error}</div>}
-
-              <form onSubmit={handleVerifyOtp} noValidate>
-                <div className="portal-form-field">
-                  <label className="portal-label">Kode OTP (6 digit)</label>
-                  <div className="otp-input-wrap">
-                    <input
-                      className="portal-input"
-                      type="text"
-                      maxLength={6}
-                      placeholder="000000"
-                      value={otpInput}
-                      onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                      disabled={loadingVerify}
-                      inputMode="numeric"
-                      autoFocus
-                    />
+            <div className="portal-otp-form">
+              {/* ── Sisi Kiri: Info ── */}
+              <div className="portal-login-left">
+                <div className="portal-login-brand">
+                  <span className="portal-login-kaaba" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#e8c97e" }}>
+                    <LuLock size={30} strokeWidth={1.8} />
+                  </span>
+                  <div className="portal-login-brand-title">
+                    Verifikasi <span>Keamanan OTP</span>
                   </div>
-                  <div className="otp-resend">
-                    Tidak menerima email?{" "}
-                    <button type="button" onClick={handleResend} disabled={countdown > 0 || loadingOtp}>
-                      {countdown > 0 ? `Kirim ulang (${countdown}s)` : "Kirim ulang"}
-                    </button>
+                  <div className="portal-login-brand-desc">
+                    Kami mengirimkan kode rahasia 6-digit ke email Anda untuk memastikan keamanan akses portal jamaah.
                   </div>
                 </div>
-                <button type="submit" className="portal-btn-primary" disabled={loadingVerify || otpInput.length !== 6}>
-                  {loadingVerify ? <><div className="mini-spin" />Memverifikasi...</> : <>✓ Verifikasi & Masuk</>}
-                </button>
-              </form>
+                <div className="portal-login-features">
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuMail size={16} strokeWidth={2} /></div>
+                    <span>Kode dikirim ke email terdaftar</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuRefreshCw size={16} strokeWidth={2} /></div>
+                    <span>Kode berlaku selama 5 menit</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuRefreshCw size={16} strokeWidth={2} /></div>
+                    <span>Dapat dikirim ulang jika tidak diterima</span>
+                  </div>
+                  <div className="portal-login-feature-item">
+                    <div className="portal-login-feature-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}><LuShieldCheck size={16} strokeWidth={2} /></div>
+                    <span>Satu kode untuk satu sesi login</span>
+                  </div>
+                </div>
+              </div>
 
-              <button className="portal-btn-outline" onClick={() => { setStep("input-nomor"); setError(""); setOtpInput(""); }}>
-                ← Ganti Nomor Pendaftaran
-              </button>
+              {/* ── Sisi Kanan: OTP Form ── */}
+              <div className="portal-login-right">
+                <div className="portal-login-title">Masukkan Kode OTP</div>
+                <div className="portal-login-sub">
+                  {otpSent && (
+                    <>
+                      OTP dikirim ke email yang terdaftar pada nomor{" "}
+                      <strong style={{ color: "#1a6b43", fontFamily: "monospace" }}>{nomor}</strong>.{" "}
+                      Kode berlaku selama 5 menit.
+                    </>
+                  )}
+                </div>
+
+                {error && <div className="portal-error">{error}</div>}
+
+                <form onSubmit={handleVerifyOtp} noValidate>
+                  <div className="portal-form-field">
+                    <label className="portal-label">Kode OTP (6 digit)</label>
+                    <div className="otp-input-wrap">
+                      <input
+                        className="portal-input font-mono"
+                        type="text"
+                        maxLength={6}
+                        placeholder="· · · · · ·"
+                        value={otpInput}
+                        onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        disabled={loadingVerify}
+                        inputMode="numeric"
+                        autoFocus
+                        style={{ textAlign: "center", fontSize: "1.6rem", letterSpacing: "0.6em", fontWeight: 800 }}
+                      />
+                    </div>
+                    <div className="otp-resend">
+                      Tidak menerima email?{" "}
+                      <button type="button" onClick={handleResend} disabled={countdown > 0 || loadingOtp}>
+                        {countdown > 0 ? `Kirim ulang (${countdown}s)` : "Kirim ulang"}
+                      </button>
+                    </div>
+                  </div>
+                  <button type="submit" className="portal-btn-primary" disabled={loadingVerify || otpInput.length !== 6}>
+                    {loadingVerify ? <><div className="mini-spin" />Memverifikasi...</> : <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}><LuCheck size={15} strokeWidth={2.5} /> Verifikasi &amp; Masuk</span>}
+                  </button>
+                </form>
+
+                <button
+                  className="portal-btn-outline"
+                  style={{ marginTop: "0.75rem" }}
+                  onClick={() => { setStep("input-nomor"); setError(""); setOtpInput(""); }}
+                >
+                  ← Ganti Nomor Pendaftaran
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2624,7 +3131,12 @@ const Portal = () => {
 
   const harga = dashData?.harga ?? 0;
   const paymentStatus = dashData?.payment_status ?? "belum";
-  const documentStatus = dashData?.document_status ?? "belum";
+  const hasActiveDocPerbaikan = (dashData?.items_perbaikan ?? []).some(
+    (it) => it.kategori?.toLowerCase() === "dokumen" && it.status === "perlu_perbaikan"
+  );
+  const documentStatus = hasActiveDocPerbaikan
+    ? "revisi"
+    : dashData?.document_status ?? "belum";
   const displayNama = dashData?.nama ?? "Jamaah";
   const pendaftaranStatus = dashData?.status ?? "";
   const batasWaktuDP = dashData?.batas_waktu_dp ?? null;
@@ -2648,74 +3160,125 @@ const Portal = () => {
 
   return (
     <div className="portal-page">
-      <div className="portal-container">
-        <div className="portal-hero" style={{ marginBottom: "1.5rem" }}>
-          <div className="portal-hero-icon">🕌</div>
-          <h1>Portal Jamaah</h1>
+      {/* ── Top Hero Banner matching Bonita visual identity ── */}
+      <div className="portal-hero-banner">
+        <div className="portal-hero-container">
+          <div className="portal-hero-badge">
+            <span /> Portal Layanan Jamaah
+          </div>
+          <h1>Portal Resmi <span>Jamaah Bonita Umrah</span></h1>
+          <p>Pantau status pendaftaran, verifikasi berkas dokumen, dan lakukan transaksi pembayaran secara aman dan transparan.</p>
         </div>
+      </div>
+
+      <div className="portal-container">
+        {/* Error display (misal: session bermasalah) */}
+        {error && (
+          <div className="portal-error" style={{ marginBottom: "1.25rem" }}>{error}</div>
+        )}
 
         <div className="portal-card">
-          {/* Error display (misal: session bermasalah) */}
-          {error && (
-            <div className="portal-error" style={{ margin: "1rem 1.75rem 0" }}>{error}</div>
-          )}
-          {/* Dashboard Header */}
-          <div className="portal-dash-header portal-header-relative">
-            <button className="portal-dash-logout" onClick={handleLogout}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" y1="12" x2="9" y2="12" />
-              </svg>
-              Keluar
-            </button>
-            <div className="portal-dash-greeting">Selamat datang,</div>
-            <div className="portal-dash-name">{displayNama}</div>
-            <div className="portal-dash-header-row">
-              <div className="portal-dash-nomor">📋 {nomor}</div>
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+          {/* ── Modern Dashboard Header ── */}
+          <div className="portal-dash-header">
+            <div className="portal-dash-header-top">
+              <div className="portal-dash-tag">
+                <span className="dot" /> Akun Jamaah Terverifikasi
+              </div>
+              <div className="portal-dash-header-actions">
                 {(pendaftaranStatus || "").toLowerCase() === "selesai" && (
                   <button
                     type="button"
-                    className="portal-dash-btn-invoice"
-                    style={{ background: "#f59e0b", color: "#ffffff", borderColor: "#d97706" }}
+                    className="portal-btn-header-action ulasan"
                     onClick={() => setShowReviewModal(true)}
                     title="Berikan Ulasan Perjalanan Umrah Anda"
                   >
-                    ⭐ Berikan Ulasan
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuStar size={14} strokeWidth={2} /> Berikan Ulasan
+                    </span>
                   </button>
                 )}
                 <button
                   type="button"
-                  className="portal-dash-btn-invoice"
+                  className="portal-btn-header-action invoice"
                   onClick={() => setShowInvoiceModal(true)}
                   title="Lihat Invoice Tagihan"
                 >
-                  🧾 Lihat Invoice
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuReceipt size={14} strokeWidth={2} /> Lihat Invoice
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="portal-btn-header-action logout"
+                  onClick={handleLogout}
+                  title="Keluar dari Portal"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Keluar</span>
                 </button>
               </div>
             </div>
-          </div>
 
-          {/* Status bar */}
-          {!loadingDash && (
-            <div style={{ padding: "1rem 1.75rem", borderBottom: "1px solid #f1f5f9" }}>
-              <div className="portal-status-bar">
-                <div className="portal-status-item">
-                  <div className="portal-status-label">Status Pembayaran</div>
-                  <div className={`portal-status-val ${getStatusClass(paymentStatus)}`}>
-                    {getStatusLabel(paymentStatus)}
-                  </div>
-                </div>
-                <div className="portal-status-item">
-                  <div className="portal-status-label">Status Dokumen</div>
-                  <div className={`portal-status-val ${getStatusClass(documentStatus)}`}>
-                    {getStatusLabel(documentStatus)}
+            <div className="portal-dash-header-main">
+              <div className="portal-dash-avatar" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <LuBuilding2 size={24} strokeWidth={1.8} />
+              </div>
+              <div className="portal-dash-identity">
+                <div className="portal-dash-greeting">Assalamu’alaikum, Jamaah</div>
+                <h2 className="portal-dash-name">{displayNama}</h2>
+                <div className="portal-dash-meta">
+                  <div className="portal-dash-nomor-wrap">
+                    <span className="nomor-tag">No. Pendaftaran</span>
+                    <span className="nomor-code font-mono">{nomor}</span>
+                    <button
+                      type="button"
+                      className={`portal-dash-copy-btn${headerCopied ? " copied" : ""}`}
+                      onClick={handleCopyHeaderNomor}
+                      title="Salin Nomor Pendaftaran"
+                    >
+                      {headerCopied ? (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                          <LuCheck size={12} strokeWidth={2.5} /> Tersalin
+                        </span>
+                      ) : (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                          <LuCopy size={12} strokeWidth={2} /> Salin
+                        </span>
+                      )}
+                    </button>
                   </div>
                 </div>
               </div>
             </div>
-          )}
+
+            {/* Status Pills Strip */}
+            {!loadingDash && (
+              <div className="portal-dash-status-strip">
+                <div className="portal-status-chip">
+                  <span className="chip-label">Pendaftaran:</span>
+                  <span className={`portal-status-val ${getStatusClass(pendaftaranStatus)}`}>
+                    {getStatusLabel(pendaftaranStatus)}
+                  </span>
+                </div>
+                <div className="portal-status-chip">
+                  <span className="chip-label">Pembayaran:</span>
+                  <span className={`portal-status-val ${getStatusClass(paymentStatus)}`}>
+                    {getStatusLabel(paymentStatus)}
+                  </span>
+                </div>
+                <div className="portal-status-chip">
+                  <span className="chip-label">Dokumen:</span>
+                  <span className={`portal-status-val ${getStatusClass(documentStatus)}`}>
+                    {getStatusLabel(documentStatus)}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* DP Deadline Timer Banner */}
           {!loadingDash && showDPTimer && !sudahLewatDeadline && (
@@ -2754,7 +3317,7 @@ const Portal = () => {
               borderRadius: 14,
               display: "flex", alignItems: "flex-start", gap: "0.75rem",
             }}>
-              <span style={{ fontSize: "1.25rem", lineHeight: 1 }}>⚠️</span>
+              <span style={{ color: "#6b7280", display: "inline-flex", marginTop: 1 }}><LuTriangleAlert size={18} strokeWidth={2} /></span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: "0.875rem", color: "#374151", marginBottom: 2 }}>
                   Pendaftaran Kadaluarsa
@@ -2777,7 +3340,7 @@ const Portal = () => {
               borderRadius: 14,
               display: "flex", alignItems: "flex-start", gap: "0.75rem",
             }}>
-              <span style={{ fontSize: "1.35rem", lineHeight: 1 }}>🚫</span>
+              <span style={{ color: "#dc2626", display: "inline-flex", marginTop: 1 }}><LuBan size={19} strokeWidth={2} /></span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "#991b1b", marginBottom: 3 }}>
                   Pendaftaran Dibatalkan
@@ -2794,8 +3357,9 @@ const Portal = () => {
                     })} WIB
                   </div>
                 )}
-                <div style={{ fontSize: "0.8rem", color: "#7f1d1d", background: "rgba(254, 226, 226, 0.6)", padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #fecaca" }}>
-                  ℹ️ Anda tetap dapat mengakses rincian tagihan invoice dan riwayat transaksi pembayaran Anda melalui tombol <strong>Lihat Invoice</strong> atau tab <strong>Pembayaran</strong> di bawah ini.
+                <div style={{ fontSize: "0.8rem", color: "#7f1d1d", background: "rgba(254, 226, 226, 0.6)", padding: "0.5rem 0.75rem", borderRadius: 8, border: "1px solid #fecaca", display: "flex", alignItems: "flex-start", gap: "0.4rem" }}>
+                  <LuInfo size={14} strokeWidth={2} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>Anda tetap dapat mengakses rincian tagihan invoice dan riwayat transaksi pembayaran Anda melalui tombol <strong>Lihat Invoice</strong> atau tab <strong>Pembayaran</strong> di bawah ini.</span>
                 </div>
               </div>
             </div>
@@ -2811,16 +3375,32 @@ const Portal = () => {
               borderRadius: 14,
               display: "flex", alignItems: "flex-start", gap: "0.75rem",
             }}>
-              <span style={{ fontSize: "1.35rem", lineHeight: 1 }}>⚠️</span>
+              <span style={{ color: "#dc2626", display: "inline-flex", marginTop: 1 }}><LuTriangleAlert size={19} strokeWidth={2} /></span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: "0.92rem", color: "#991b1b", marginBottom: 3 }}>
-                  Perlu Perbaikan
+                <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "#991b1b", marginBottom: 4 }}>
+                  Perlu Perbaikan dari Administration Manager
                 </div>
-                <div style={{ fontSize: "0.85rem", color: "#b91c1c", lineHeight: 1.4 }}>
-                  <strong>Catatan:</strong> {dashData?.catatan_verifikasi_manager || dashData?.pendaftaran?.catatan_verifikasi_manager || "-"}
-                </div>
-                <div style={{ fontSize: "0.78rem", color: "#ef4444", marginTop: 4 }}>
-                  Silakan periksa dan perbaiki data dokumen atau pembayaran pada tab di bawah ini menggunakan tombol Ganti.
+                {(dashData?.catatan_verifikasi_manager || dashData?.pendaftaran?.catatan_verifikasi_manager) && (
+                  <div style={{ fontSize: "0.85rem", color: "#b91c1c", lineHeight: 1.4, marginBottom: 8 }}>
+                    <strong>Catatan Manager:</strong> {dashData?.catatan_verifikasi_manager || dashData?.pendaftaran?.catatan_verifikasi_manager}
+                  </div>
+                )}
+                {dashData?.items_perbaikan && dashData.items_perbaikan.length > 0 && (
+                  <div style={{ marginTop: 6, marginBottom: 8 }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#991b1b", marginBottom: 4 }}>
+                      Daftar Bagian yang Harus Diperbaiki:
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: "1.2rem", fontSize: "0.82rem", color: "#7f1d1d" }}>
+                      {dashData.items_perbaikan.map((it) => (
+                        <li key={it.id} style={{ marginBottom: 4 }}>
+                          <strong>{it.nama_item}:</strong> {it.alasan}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div style={{ fontSize: "0.8rem", color: "#ef4444", marginTop: 4 }}>
+                  Silakan buka tab terkait (<strong>Dokumen</strong>, <strong>Pembayaran</strong>, atau <strong>Data Jamaah</strong>) untuk mengunggah ulang berkas atau memperbaiki data yang diminta.
                 </div>
               </div>
             </div>
@@ -2836,35 +3416,13 @@ const Portal = () => {
               borderRadius: 14,
               display: "flex", alignItems: "flex-start", gap: "0.75rem",
             }}>
-              <span style={{ fontSize: "1.25rem", lineHeight: 1 }}>⏳</span>
+              <span style={{ color: "#166534", display: "inline-flex", marginTop: 1 }}><LuRefreshCw size={18} strokeWidth={2} /></span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "#166534", marginBottom: 2 }}>
                   Menunggu Verifikasi Administration Manager
                 </div>
                 <div style={{ fontSize: "0.82rem", color: "#15803d" }}>
                   Seluruh dokumen dan pembayaran telah lengkap. Berkas pendaftaran Anda sedang dalam tahap pemeriksaan akhir oleh Administration Manager.
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Banner Siap Berangkat */}
-          {!loadingDash && pendaftaranStatus === "siap_berangkat" && (
-            <div style={{
-              margin: "0.75rem 1.75rem 0",
-              padding: "0.875rem 1.125rem",
-              background: "linear-gradient(135deg, #ecfdf5, #d1fae5)",
-              border: "1.5px solid #34d399",
-              borderRadius: 14,
-              display: "flex", alignItems: "flex-start", gap: "0.75rem",
-            }}>
-              <span style={{ fontSize: "1.25rem", lineHeight: 1 }}>🎉</span>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: "0.9rem", color: "#065f46", marginBottom: 2 }}>
-                  Siap Berangkat!
-                </div>
-                <div style={{ fontSize: "0.82rem", color: "#047857" }}>
-                  Pendaftaran Anda telah disetujui dan disahkan oleh Administration Manager. Silakan cek dokumen perjalanan Anda di tab Dokumen.
                 </div>
               </div>
             </div>
@@ -2880,7 +3438,7 @@ const Portal = () => {
               borderRadius: 14,
               display: "flex", alignItems: "flex-start", gap: "0.85rem",
             }}>
-              <span style={{ fontSize: "1.5rem", lineHeight: 1 }}>🌟</span>
+              <span style={{ color: "#0d9488", display: "inline-flex", marginTop: 1 }}><LuSparkles size={20} strokeWidth={2} /></span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "#065f46", marginBottom: 3 }}>
                   Alhamdulillah, Ibadah Umrah Anda Telah Selesai!
@@ -2906,7 +3464,7 @@ const Portal = () => {
                       gap: "0.35rem",
                     }}
                   >
-                    ⭐ Berikan Ulasan
+                    <LuStar size={14} strokeWidth={2} /> Berikan Ulasan
                   </button>
                   <button
                     type="button"
@@ -2925,7 +3483,7 @@ const Portal = () => {
                       gap: "0.35rem",
                     }}
                   >
-                    📋 Ulasan Saya
+                    <LuClipboardList size={14} strokeWidth={2} /> Ulasan Saya
                   </button>
                 </div>
               </div>
@@ -2938,19 +3496,25 @@ const Portal = () => {
               className={`portal-tab ${activeTab === "data-jamaah" ? "active" : ""}`}
               onClick={() => setActiveTab("data-jamaah")}
             >
-              👤 Data Jamaah
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuUserRound size={15} strokeWidth={2} /> Data Jamaah
+              </span>
             </button>
             <button
               className={`portal-tab ${activeTab === "pembayaran" ? "active" : ""}`}
               onClick={() => setActiveTab("pembayaran")}
             >
-              💳 Pembayaran
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuCreditCard size={15} strokeWidth={2} /> Pembayaran
+              </span>
             </button>
             <button
               className={`portal-tab ${activeTab === "dokumen" ? "active" : ""}`}
               onClick={() => setActiveTab("dokumen")}
             >
-              📂 Dokumen
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuFolderOpen size={15} strokeWidth={2} /> Dokumen
+              </span>
             </button>
           </div>
 
@@ -2972,6 +3536,7 @@ const Portal = () => {
                       ? {
                           ...prev,
                           nama: updatedCust.nama || prev.nama,
+                          biodata_perlu_perbaikan: false,
                           customer: {
                             ...prev.customer,
                             ...updatedCust,
@@ -2979,6 +3544,7 @@ const Portal = () => {
                         }
                       : prev
                   );
+                  fetchDashboard(token);
                 }}
               />
             ) : activeTab === "pembayaran" ? (
@@ -2987,12 +3553,16 @@ const Portal = () => {
                 harga={harga}
                 paymentStatus={paymentStatus}
                 documentStatus={documentStatus}
+                pendaftaranStatus={pendaftaranStatus}
+                itemsPerbaikan={dashData?.items_perbaikan}
                 onOpenInvoice={() => setShowInvoiceModal(true)}
+                onRefreshDashboard={() => fetchDashboard(token)}
                 isBatal={pendaftaranStatus === "batal"}
               />
             ) : (
               <TabDokumen
                 token={token}
+                itemsPerbaikan={dashData?.items_perbaikan}
                 onRefreshDashboard={() => fetchDashboard(token)}
                 isBatal={pendaftaranStatus === "batal"}
               />
@@ -3001,7 +3571,7 @@ const Portal = () => {
         </div>
 
         {/* Info waiting */}
-        {!loadingDash && paymentStatus === "lunas" && documentStatus === "lengkap" && pendaftaranStatus !== "batal" && (
+        {!loadingDash && paymentStatus === "lunas" && documentStatus === "lengkap" && pendaftaranStatus !== "batal" && pendaftaranStatus !== "perlu_perbaikan" && pendaftaranStatus !== "siap_berangkat" && (pendaftaranStatus || "").toLowerCase() !== "selesai" && (
           <div className="portal-waiting-card" style={{ marginTop: "1.5rem" }}>
             <div className="portal-waiting-icon">⏳</div>
             <div className="portal-waiting-title">Sedang dalam Proses Verifikasi</div>

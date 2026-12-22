@@ -2,7 +2,8 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { useEffect, useState, useCallback } from "react";
 import axios from "axios";
-import bonitaLogo from "../../../assets/logo-bonita.jpg";
+import { LuShieldCheck, LuWrench } from "react-icons/lu";
+import bonitaLogo from "../../../assets/logo-bonita-official.jpg";
 import "./AdminLayout.css";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
@@ -326,7 +327,17 @@ const AdminLayout = () => {
           <span className="admin-topbar-title">{title}</span>
           <div className="admin-topbar-right">
             <div className={`admin-role-chip ${isManager ? "role-chip-owner" : "role-chip-admin"}`}>
-              {isManager ? "🛡️ Administration Manager" : "🔧 Admin"}
+              {isManager ? (
+                <>
+                  <LuShieldCheck size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>Administration Manager</span>
+                </>
+              ) : (
+                <>
+                  <LuWrench size={14} strokeWidth={2.2} aria-hidden="true" />
+                  <span>Admin</span>
+                </>
+              )}
             </div>
           </div>
         </header>

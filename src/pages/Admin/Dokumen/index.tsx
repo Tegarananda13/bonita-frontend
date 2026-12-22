@@ -1,5 +1,21 @@
 import { useEffect, useState, useCallback } from "react";
-import { LuEye, LuCheck, LuX, LuRefreshCw, LuTrash2, LuSearch } from "react-icons/lu";
+import {
+  LuBookOpen,
+  LuCheck,
+  LuCircleCheck,
+  LuEye,
+  LuFileText,
+  LuFolderOpen,
+  LuIdCard,
+  LuImage,
+  LuPaperclip,
+  LuRefreshCw,
+  LuSearch,
+  LuSyringe,
+  LuTrash2,
+  LuTriangleAlert,
+  LuX,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
@@ -18,8 +34,20 @@ interface DokumenItem {
 const fmtDate = (d: string) =>
   new Date(d).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
-const DOK_ICONS: Record<string, string> = {
-  paspor: "🛂", ktp: "🪪", foto: "🖼️", vaksin: "💉", lainnya: "📄",
+const DokIcon = ({ jenis, size = 14 }: { jenis?: string; size?: number }) => {
+  switch ((jenis || "").toLowerCase()) {
+    case "paspor":
+      return <LuBookOpen size={size} strokeWidth={2} aria-hidden="true" />;
+    case "ktp":
+      return <LuIdCard size={size} strokeWidth={2} aria-hidden="true" />;
+    case "foto":
+    case "pas_foto":
+      return <LuImage size={size} strokeWidth={2} aria-hidden="true" />;
+    case "vaksin":
+      return <LuSyringe size={size} strokeWidth={2} aria-hidden="true" />;
+    default:
+      return <LuFileText size={size} strokeWidth={2} aria-hidden="true" />;
+  }
 };
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
@@ -156,7 +184,9 @@ const AdminDokumen = () => {
       {!loading && (
         <div className="verify-stats">
           <div className="verify-stat-card">
-            <div className="verify-stat-icon">📂</div>
+            <div className="verify-stat-icon verify-stat-amber">
+              <LuFolderOpen size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
             <div>
               <div className="verify-stat-val">{totalPending}</div>
               <div className="verify-stat-label">Menunggu Verifikasi</div>
@@ -226,7 +256,9 @@ const AdminDokumen = () => {
               <tr>
                 <td colSpan={5}>
                   <div className="verify-empty">
-                    <div>✅</div>
+                    <div className="verify-empty-icon-wrap">
+                      <LuCircleCheck size={28} strokeWidth={1.85} aria-hidden="true" />
+                    </div>
                     <p>Tidak ada dokumen yang perlu diverifikasi.</p>
                   </div>
                 </td>
@@ -246,8 +278,9 @@ const AdminDokumen = () => {
                     <span className="nomor-pill">{d.nomor_pendaftaran}</span>
                   </td>
                   <td>
-                    <span className="jenis-badge">
-                      {DOK_ICONS[d.jenis_dokumen] ?? "📄"} {d.jenis_dokumen}
+                    <span className="jenis-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <DokIcon jenis={d.jenis_dokumen} size={13} />
+                      <span>{d.jenis_dokumen}</span>
                     </span>
                   </td>
                   <td>
@@ -284,7 +317,19 @@ const AdminDokumen = () => {
         >
           <div className="verify-modal">
             <div className="verify-modal-header">
-              <div className="verify-modal-title">{rejectMode ? "✕ Tolak Dokumen" : "📄 Tinjau Dokumen"}</div>
+              <div className="verify-modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                {rejectMode ? (
+                  <>
+                    <LuX size={16} strokeWidth={2.2} style={{ color: "#dc2626" }} aria-hidden="true" />
+                    <span>Tolak Dokumen</span>
+                  </>
+                ) : (
+                  <>
+                    <LuFileText size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                    <span>Tinjau Dokumen</span>
+                  </>
+                )}
+              </div>
               <button
                 className="verify-modal-close"
                 onClick={closeModal}
@@ -305,8 +350,9 @@ const AdminDokumen = () => {
                     </div>
                     <div className="verify-detail-item">
                       <div className="verify-detail-label">Jenis Dokumen</div>
-                      <div className="verify-detail-val" style={{ textTransform: "capitalize" }}>
-                        {DOK_ICONS[detailData.jenis ?? ""] ?? "📄"} {detailData.jenis}
+                      <div className="verify-detail-val" style={{ textTransform: "capitalize", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                        <DokIcon jenis={detailData.jenis} size={15} />
+                        <span>{detailData.jenis}</span>
                       </div>
                     </div>
                     <div className="verify-detail-item full">
@@ -326,17 +372,21 @@ const AdminDokumen = () => {
                           onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                         />
                       ) : (
-                        <div style={{ background: "#f1f5f9", borderRadius: 10, padding: "1.5rem", textAlign: "center", marginBottom: "0.75rem" }}>
-                          <div style={{ fontSize: "2.5rem" }}>📄</div>
-                          <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.5rem" }}>File PDF/Dokumen</div>
+                        <div style={{ background: "#f1f5f9", borderRadius: 10, padding: "1.5rem", textAlign: "center", marginBottom: "0.75rem", color: "#64748b" }}>
+                          <LuFileText size={36} strokeWidth={1.6} style={{ margin: "0 auto", display: "block" }} aria-hidden="true" />
+                          <div style={{ fontSize: "0.8rem", marginTop: "0.5rem" }}>File PDF/Dokumen</div>
                         </div>
                       )}
-                      <a href={detailData.file} target="_blank" rel="noreferrer" className="verify-bukti-link">
-                        📎 Buka file dokumen
+                      <a href={detailData.file} target="_blank" rel="noreferrer" className="verify-bukti-link" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <LuPaperclip size={14} strokeWidth={2} aria-hidden="true" />
+                        <span>Buka file dokumen</span>
                       </a>
                     </div>
                   ) : (
-                    <div className="verify-no-bukti">⚠️ File dokumen tidak tersedia.</div>
+                    <div className="verify-no-bukti" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                      <LuTriangleAlert size={16} strokeWidth={2} style={{ flexShrink: 0 }} aria-hidden="true" />
+                      <span>File dokumen tidak tersedia.</span>
+                    </div>
                   )}
 
                   {rejectMode && (

@@ -15,6 +15,13 @@ import {
   FiAlertTriangle,
   FiX,
 } from "react-icons/fi";
+import {
+  LuCheck,
+  LuInbox,
+  LuMessageSquare,
+  LuStar,
+  LuX,
+} from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import { AdminPagination } from "../../../components/Pagination";
 import "./AdminUlasan.css";
@@ -269,7 +276,12 @@ const AdminUlasan = () => {
             animation: "fadeIn 0.2s ease-out",
           }}
         >
-          {toastMessage.type === "success" ? "✓" : "⚠️"} {toastMessage.text}
+          {toastMessage.type === "success" ? (
+            <LuCheck size={16} strokeWidth={2.4} aria-hidden="true" />
+          ) : (
+            <FiAlertTriangle size={16} strokeWidth={2.2} aria-hidden="true" />
+          )}
+          <span>{toastMessage.text}</span>
         </div>
       )}
 
@@ -306,7 +318,9 @@ const AdminUlasan = () => {
           }}
           title="Klik untuk melihat semua ulasan"
         >
-          <div className="stat-icon-wrap icon-all">💬</div>
+          <div className="stat-icon-wrap icon-all">
+            <LuMessageSquare size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="stat-info">
             <span className="stat-val">{stats.total}</span>
             <span className="stat-lbl">Total Ulasan Masuk</span>
@@ -322,7 +336,7 @@ const AdminUlasan = () => {
           title="Klik untuk filter Bintang 5"
         >
           <div className="stat-icon-wrap" style={{ background: "#fef3c7", color: "#d97706" }}>
-            ⭐
+            <LuStar size={20} strokeWidth={2} fill="#d97706" aria-hidden="true" />
           </div>
           <div className="stat-info">
             <span className="stat-val">{stats.bintang_5}</span>
@@ -339,7 +353,7 @@ const AdminUlasan = () => {
           title="Klik untuk filter Bintang 4"
         >
           <div className="stat-icon-wrap" style={{ background: "#dcfce7", color: "#16a34a" }}>
-            ⭐
+            <LuStar size={20} strokeWidth={2} fill="#16a34a" aria-hidden="true" />
           </div>
           <div className="stat-info">
             <span className="stat-val">{stats.bintang_4}</span>
@@ -356,7 +370,7 @@ const AdminUlasan = () => {
           title="Klik untuk filter Bintang 1-3"
         >
           <div className="stat-icon-wrap" style={{ background: "#fee2e2", color: "#dc2626" }}>
-            ⭐
+            <LuStar size={20} strokeWidth={2} aria-hidden="true" />
           </div>
           <div className="stat-info">
             <span className="stat-val">{(stats.bintang_3 || 0) + (stats.bintang_1_2 || 0)}</span>
@@ -380,11 +394,11 @@ const AdminUlasan = () => {
             }}
           >
             <option value="">Semua Rating Bintang</option>
-            <option value="5">⭐⭐⭐⭐⭐ (5 Bintang)</option>
-            <option value="4">⭐⭐⭐⭐ (4 Bintang)</option>
-            <option value="3">⭐⭐⭐ (3 Bintang)</option>
-            <option value="2">⭐⭐ (2 Bintang)</option>
-            <option value="1">⭐ (1 Bintang)</option>
+            <option value="5">5 Bintang</option>
+            <option value="4">4 Bintang</option>
+            <option value="3">3 Bintang</option>
+            <option value="2">2 Bintang</option>
+            <option value="1">1 Bintang</option>
           </select>
         </div>
 
@@ -414,7 +428,9 @@ const AdminUlasan = () => {
           </div>
         ) : reviews.length === 0 ? (
           <div className="ulasan-empty-state">
-            <div className="empty-icon">📭</div>
+            <div className="empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+              <LuInbox size={34} strokeWidth={1.75} aria-hidden="true" />
+            </div>
             <div className="empty-title">Tidak ada ulasan ditemukan</div>
             <div className="empty-desc">
               {search || ratingFilter
@@ -525,8 +541,9 @@ const AdminUlasan = () => {
         >
           <div className="ulasan-modal-dialog">
             <div className="modal-head">
-              <h3 className="modal-head-title">
-                ⭐ Detail Ulasan Jamaah
+              <h3 className="modal-head-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuStar size={18} strokeWidth={2} style={{ color: "#d97706" }} fill="#d97706" aria-hidden="true" />
+                <span>Detail Ulasan Jamaah</span>
               </h3>
               <button className="btn-close-modal" onClick={() => setDetailModalItem(null)}>
                 <FiX />
@@ -695,10 +712,16 @@ const AdminUlasan = () => {
                   borderRadius: 8,
                   fontSize: "0.8rem",
                   color: "#991b1b",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "0.5rem",
                 }}
               >
-                ⚠️ Tindakan ini permanen. Seluruh foto ulasan terkait di penyimpanan Supabase Storage
-                juga akan ikut dihapus.
+                <FiAlertTriangle size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
+                <span>
+                  Tindakan ini permanen. Seluruh foto ulasan terkait di penyimpanan Supabase Storage
+                  juga akan ikut dihapus.
+                </span>
               </div>
             </div>
 
@@ -756,8 +779,9 @@ const AdminUlasan = () => {
               justifyContent: "center",
             }}
             onClick={() => setLightboxImg(null)}
+            aria-label="Tutup lightbox"
           >
-            ✕
+            <LuX size={22} strokeWidth={2.2} aria-hidden="true" />
           </button>
           <img
             src={lightboxImg}

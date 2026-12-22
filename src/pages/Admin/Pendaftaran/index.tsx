@@ -1,6 +1,47 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { LuEye, LuPlus, LuRefreshCw, LuX, LuCheck, LuChevronDown } from "react-icons/lu";
+import {
+  LuEye,
+  LuPlus,
+  LuRefreshCw,
+  LuX,
+  LuCheck,
+  LuChevronDown,
+  LuUsers,
+  LuUserRound,
+  LuUserCheck,
+  LuClipboardList,
+  LuTriangleAlert,
+  LuCircleCheck,
+  LuCircleX,
+  LuBookOpen,
+  LuPlane,
+  LuSmartphone,
+  LuLandmark,
+  LuBanknote,
+  LuCreditCard,
+  LuPencil,
+  LuTrash2,
+  LuHourglass,
+  LuFolderOpen,
+  LuFileText,
+  LuPaperclip,
+  LuSave,
+  LuLuggage,
+  LuPackage,
+  LuBan,
+  LuLock,
+  LuShieldCheck,
+  LuBuilding2,
+  LuReceipt,
+  LuExternalLink,
+  LuStar,
+  LuPartyPopper,
+  LuIdCard,
+  LuSyringe,
+  LuImage,
+  LuScrollText,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
@@ -101,6 +142,40 @@ interface DetailPendaftaran {
     nama: string;
     items: string[];
   };
+  perbaikan_aktif?: {
+    id: string;
+    nomor_pendaftaran: string;
+    catatan?: string;
+    status: string;
+    created_at: string;
+    detail?: {
+      id: string;
+      kategori: string;
+      target_id?: string;
+      jenis_dokumen?: string;
+      nama_item: string;
+      alasan: string;
+      status: string;
+      diperbaiki_pada?: string;
+      diverifikasi_pada?: string;
+    }[];
+  } | null;
+  riwayat_perbaikan?: {
+    id: string;
+    nomor_pendaftaran: string;
+    catatan?: string;
+    status: string;
+    created_at: string;
+    detail?: {
+      id: string;
+      kategori: string;
+      target_id?: string;
+      jenis_dokumen?: string;
+      nama_item: string;
+      alasan: string;
+      status: string;
+    }[];
+  }[];
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -128,10 +203,23 @@ const fmtDateTime = (d?: string) => {
 const fmtRupiah = (n: number) => "Rp " + n.toLocaleString("id-ID");
 
 const TRAVEL_DOC_TYPES = [
-  { key: "visa", label: "Visa", icon: "🛂", desc: "Visa Resmi Kerajaan Arab Saudi" },
-  { key: "tiket_pesawat", label: "Tiket Pesawat", icon: "✈️", desc: "E-Ticket Penerbangan PP" },
-  { key: "nusuk", label: "Kartu Nusuk", icon: "📱", desc: "Kartu / Izin Masuk Nusuk" },
+  { key: "visa", label: "Visa", desc: "Visa Resmi Kerajaan Arab Saudi" },
+  { key: "tiket_pesawat", label: "Tiket Pesawat", desc: "E-Ticket Penerbangan PP" },
+  { key: "nusuk", label: "Kartu Nusuk", desc: "Kartu / Izin Masuk Nusuk" },
 ];
+
+const TravelDocIcon = ({ typeKey, size = 16 }: { typeKey: string; size?: number }) => {
+  switch (typeKey) {
+    case "visa":
+      return <LuBookOpen size={size} strokeWidth={1.9} />;
+    case "tiket_pesawat":
+      return <LuPlane size={size} strokeWidth={1.9} />;
+    case "nusuk":
+      return <LuSmartphone size={size} strokeWidth={1.9} />;
+    default:
+      return <LuFileText size={size} strokeWidth={1.9} />;
+  }
+};
 
 const TRAVEL_DOC_CONFIGS = TRAVEL_DOC_TYPES;
 
@@ -344,8 +432,8 @@ type PayItem = {
 type DocItem = { id: string; jenis: string; status: string; file_path: string; created_at?: string };
 
 const ADMIN_PAYMENT_OPTIONS = [
-  { key: "transfer", label: "Transfer", metode: "transfer" as const, icon: "🏦" },
-  { key: "tunai", label: "Tunai (Cash)", metode: "tunai" as const, icon: "💵" },
+  { key: "transfer", label: "Transfer", metode: "transfer" as const, icon: <LuLandmark size={15} strokeWidth={2} /> },
+  { key: "tunai", label: "Tunai (Cash)", metode: "tunai" as const, icon: <LuBanknote size={15} strokeWidth={2} /> },
 ];
 
 const formatPayMethodLabel = (metode?: string, bank?: string, label?: string): string => {
@@ -367,18 +455,27 @@ const JENIS_LABEL_MAP: Record<string, string> = Object.fromEntries(
 );
 const getDocLabel = (jenis: string) => JENIS_LABEL_MAP[jenis] ?? jenis;
 
-const JENIS_ICON_MAP: Record<string, string> = {
-  paspor: "🛂",
-  ktp: "🪪",
-  kartu_keluarga: "👨‍👩‍👧",
-  akta_lahir: "📜",
-  akte_lahir: "📜",
-  vaksin: "💉",
-  pas_foto: "🖼️",
-  foto: "🖼️",
-  lainnya: "📄",
+const DocTypeIcon = ({ jenis, size = 16 }: { jenis: string; size?: number }) => {
+  switch (jenis?.toLowerCase()) {
+    case "paspor":
+      return <LuBookOpen size={size} strokeWidth={1.9} />;
+    case "ktp":
+      return <LuIdCard size={size} strokeWidth={1.9} />;
+    case "kartu_keluarga":
+      return <LuUsers size={size} strokeWidth={1.9} />;
+    case "akta_lahir":
+    case "akte_lahir":
+      return <LuScrollText size={size} strokeWidth={1.9} />;
+    case "vaksin":
+      return <LuSyringe size={size} strokeWidth={1.9} />;
+    case "pas_foto":
+    case "foto":
+      return <LuImage size={size} strokeWidth={1.9} />;
+    default:
+      return <LuFileText size={size} strokeWidth={1.9} />;
+  }
 };
-const getDocIcon = (jenis: string) => JENIS_ICON_MAP[jenis?.toLowerCase()] ?? "📄";
+const getDocIcon = (jenis: string) => <DocTypeIcon jenis={jenis} />;
 
 // ── Modal Assign Pendaftaran ─────────────────────────────────────────────────
 
@@ -516,7 +613,7 @@ const AssignModal = ({
     setSubmitting(true);
     try {
       await axios.put(`${API}/admin/pendaftaran/${nomor}/assign`, { admin_id: selectedAdminId }, { headers: authH });
-      showToast("success", "✓ Pendaftaran berhasil ditugaskan.");
+      showToast("success", "Pendaftaran berhasil ditugaskan.");
       onAssigned();
       onClose();
     } catch (err: unknown) {
@@ -536,8 +633,8 @@ const AssignModal = ({
         {/* Header */}
         <div className="modal-header">
           <div>
-            <div className="modal-title">
-              <span>👥</span> Assign Pendaftaran
+            <div className="modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <LuUsers size={18} strokeWidth={2} /> Assign Pendaftaran
             </div>
             <div className="modal-subtitle">
               {nomor} {data?.nomor_invoice ? `• ${data.nomor_invoice}` : ""}
@@ -560,7 +657,9 @@ const AssignModal = ({
               {/* Ringkasan Pendaftaran */}
               <div className="modal-section">
                 <div className="modal-section-title">
-                  <span>📋 Ringkasan Pendaftaran</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuClipboardList size={15} strokeWidth={2} /> Ringkasan Pendaftaran
+                  </span>
                   {data?.status && <StatusPill value={data.status} />}
                 </div>
                 <div className="modal-grid-2">
@@ -593,7 +692,9 @@ const AssignModal = ({
                     <span className="modal-info-label">PIC Saat Ini</span>
                     <div style={{ marginTop: 2 }}>
                       {data?.admin_pic ? (
-                        <span className="status-pill status-selesai">✓ {data.admin_pic}</span>
+                        <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      <LuCheck size={12} strokeWidth={2.5} /> {data.admin_pic}
+                    </span>
                       ) : (
                         <span className="status-pill status-menunggu">Belum Ditugaskan</span>
                       )}
@@ -605,7 +706,9 @@ const AssignModal = ({
               {/* Form Penugasan */}
               <div className="modal-section" style={{ background: "#ffffff" }}>
                 <div className="modal-section-title">
-                  <span>👷 Penugasan Admin PIC</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuUserCheck size={15} strokeWidth={2} /> Penugasan Admin PIC
+                  </span>
                 </div>
                 <p style={{ fontSize: "0.82rem", color: "#64748b", margin: "0 0 1rem 0", lineHeight: 1.5 }}>
                   Pilih admin yang akan bertanggung jawab untuk memverifikasi kelengkapan dokumen, memantau pembayaran, dan mendampingi proses jamaah hingga keberangkatan.
@@ -664,13 +767,15 @@ const AssignModal = ({
                     color: "#64748b",
                     fontSize: "0.85rem",
                   }}>
-                    <span>⚠️ Belum ada Admin yang dipilih atau tidak ada Admin aktif yang tersedia</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuTriangleAlert size={14} strokeWidth={2} /> Belum ada Admin yang dipilih atau tidak ada Admin aktif yang tersedia
+                    </span>
                   </div>
                 )}
 
                 {error && (
-                  <div className="modal-assign-error" style={{ marginTop: "1rem" }}>
-                    ⚠️ {error}
+                  <div className="modal-assign-error" style={{ marginTop: "1rem", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuTriangleAlert size={14} strokeWidth={2} /> {error}
                   </div>
                 )}
               </div>
@@ -918,7 +1023,7 @@ export const DetailModal = ({
         { headers: authH }
       );
 
-      const successMessage = res.data?.message || "✓ Data jamaah berhasil diperbarui.";
+      const successMessage = res.data?.message || "Data jamaah berhasil diperbarui.";
       showToast("success", successMessage);
       setEditJamaahSuccess(successMessage);
       setIsEditingJamaah(false);
@@ -950,7 +1055,7 @@ export const DetailModal = ({
         { alasan: trimmed },
         { headers: authH }
       );
-      showToast("success", res.data?.message || "✓ Pendaftaran jamaah berhasil dibatalkan.");
+      showToast("success", res.data?.message || "Pendaftaran jamaah berhasil dibatalkan.");
       setShowBatalModal(false);
       setBatalAlasan("");
       await fetchData();
@@ -1011,7 +1116,7 @@ export const DetailModal = ({
         { ambil_perlengkapan: perlengkapanChoice },
         { headers: authH }
       );
-      showToast("success", res.data?.message || "✓ Pilihan perlengkapan berhasil diperbarui.");
+      showToast("success", res.data?.message || "Pilihan perlengkapan berhasil diperbarui.");
       setShowPerlengkapanModal(false);
       await fetchData();
       window.dispatchEvent(new Event("admin-badge-refresh"));
@@ -1036,7 +1141,7 @@ export const DetailModal = ({
       const res = await axios.post(`${API}/admin/pendaftaran/${data.nomor_pendaftaran}/ajukan-verifikasi`, {}, {
         headers: authH,
       });
-      showToast("success", res.data?.message || "✓ Pendaftaran berhasil diajukan ulang ke Administration Manager.");
+      showToast("success", res.data?.message || "Pendaftaran berhasil diajukan ulang ke Administration Manager.");
       await fetchData();
       window.dispatchEvent(new Event("admin-badge-refresh"));
     } catch (err: unknown) {
@@ -1044,6 +1149,21 @@ export const DetailModal = ({
       showToast("error", msg);
     } finally {
       setSubmittingAjukan(false);
+    }
+  };
+
+  const handleTerimaItemPerbaikan = async (itemId: string) => {
+    if (!data) return;
+    try {
+      const res = await axios.post(`${API}/admin/pendaftaran/${data.nomor_pendaftaran}/perbaikan/${itemId}/terima`, {}, {
+        headers: authH,
+      });
+      showToast("success", res.data?.message || "Item perbaikan berhasil diterima!");
+      await fetchData();
+      window.dispatchEvent(new Event("admin-badge-refresh"));
+    } catch (err: unknown) {
+      const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? "Gagal memverifikasi item perbaikan.") : "Gagal memverifikasi item perbaikan.";
+      showToast("error", msg);
     }
   };
 
@@ -1115,7 +1235,7 @@ export const DetailModal = ({
         admin_id: p?.admin_id ?? p?.user_id ?? p?.UserID ?? p?.User?.ID ?? p?.User?.id ?? null,
         registration_source: p?.registration_source ?? "customer",
         registered_by: p?.registered_by ?? "Self",
-        registered_by_label: p?.registered_by_label ?? "👤 Customer",
+        registered_by_label: p?.registered_by_label ?? "Customer",
         grup_count: Array.isArray(res.data?.grup_jamaah) ? res.data.grup_jamaah.length : 1,
         grup_jamaah: Array.isArray(res.data?.grup_jamaah)
           ? res.data.grup_jamaah.map((g: Record<string, unknown>) => ({
@@ -1188,7 +1308,7 @@ export const DetailModal = ({
       setAssigning(true);
       await axios.put(`${API}/admin/pendaftaran/${data.nomor_pendaftaran}/assign`, {}, { headers: authH });
       setAssignSuccess(true);
-      showToast("success", "✓ Berhasil mengambil tanggung jawab sebagai PIC pendaftaran ini.");
+      showToast("success", "Berhasil mengambil tanggung jawab sebagai PIC pendaftaran ini.");
       setData((prev) => (prev ? { ...prev, admin_pic: authNama || "Saya" } : null));
       await fetchData();
       onAssigned?.();
@@ -1264,7 +1384,7 @@ export const DetailModal = ({
       }
       setShowPayModal(false);
       await fetchData();
-      showToast("success", editPay ? "Pembayaran berhasil diperbarui." : "Pembayaran berhasil dicatat dan langsung diterima.");
+      showToast("success", editPay ? "Pembayaran berhasil diperbarui." : "Pembayaran berhasil disimpan dan langsung diterima.");
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? "Pembayaran gagal disimpan.") : "Pembayaran gagal disimpan.";
       setPayError(msg);
@@ -1328,13 +1448,13 @@ export const DetailModal = ({
       setShowDocModal(false);
       await fetchData();
       if (docJenis === "visa") {
-        showToast("success", "✓ Visa berhasil diupload.");
+        showToast("success", "Visa berhasil diupload.");
       } else if (docJenis === "tiket_pesawat") {
-        showToast("success", "✓ Tiket pesawat berhasil diupload.");
+        showToast("success", "Tiket pesawat berhasil diupload.");
       } else if (docJenis === "nusuk") {
-        showToast("success", "✓ Nusuk berhasil diupload.");
+        showToast("success", "Nusuk berhasil diupload.");
       } else {
-        showToast("success", "Dokumen berhasil diupload.");
+        showToast("success", "Dokumen berhasil disimpan dan langsung diterima.");
       }
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? "Dokumen gagal diupload.") : "Dokumen gagal diupload.";
@@ -1383,9 +1503,9 @@ export const DetailModal = ({
                 width: 40, height: 40, borderRadius: "12px",
                 background: "rgba(255,255,255,0.2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "1.2rem",
+                color: "#fff",
               }}>
-                {editPay ? "✏️" : "💳"}
+                {editPay ? <LuPencil size={18} strokeWidth={2} /> : <LuCreditCard size={19} strokeWidth={2} />}
               </div>
               <div>
                 <div style={{ color: "#fff", fontWeight: 700, fontSize: "1rem" }}>
@@ -1405,7 +1525,7 @@ export const DetailModal = ({
                   padding: "0.65rem 1rem", fontSize: "0.82rem", marginBottom: "0.75rem",
                   border: "1.5px solid #fecaca", display: "flex", alignItems: "center", gap: "0.5rem",
                 }}>
-                  <span>⚠️</span> {payError}
+                  <LuTriangleAlert size={15} strokeWidth={2} /> {payError}
                 </div>
               )}
 
@@ -1527,14 +1647,18 @@ export const DetailModal = ({
                     <label htmlFor="pay-file-input" style={{ cursor: "pointer", display: "block" }}>
                       {payFile ? (
                         <div style={{ color: "#059669", fontWeight: 600, fontSize: "0.84rem" }}>
-                          ✅ {payFile.name}
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                            <LuCircleCheck size={15} strokeWidth={2} /> {payFile.name}
+                          </span>
                           <div style={{ color: "#64748b", fontWeight: 400, fontSize: "0.75rem", marginTop: "2px" }}>
                             {(payFile.size / 1024).toFixed(0)} KB — klik untuk ganti
                           </div>
                         </div>
                       ) : (
                         <div style={{ color: "#94a3b8", fontSize: "0.83rem" }}>
-                          <div style={{ fontSize: "1.5rem", marginBottom: "4px" }}>📁</div>
+                          <div style={{ display: "flex", justifyContent: "center", marginBottom: "4px", color: "#1a6b43" }}>
+                            <LuFolderOpen size={22} strokeWidth={1.8} />
+                          </div>
                           <div style={{ fontWeight: 600, color: "#1a6b43" }}>Pilih file (tidak wajib)</div>
                           <div style={{ fontSize: "0.75rem", marginTop: "2px" }}>JPG, PNG, atau PDF</div>
                         </div>
@@ -1558,8 +1682,12 @@ export const DetailModal = ({
                   color: "#166534",
                   fontSize: "0.78rem",
                   lineHeight: 1.4,
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "0.45rem",
                 }}>
-                  💵 <strong>Pembayaran Tunai di Kantor:</strong> Transaksi langsung dicatat dengan status <strong>Diterima</strong> tanpa memerlukan bukti transfer.
+                  <LuBanknote size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span><strong>Pembayaran Tunai di Kantor:</strong> Transaksi langsung dicatat dengan status <strong>Diterima</strong> tanpa memerlukan bukti transfer.</span>
                 </div>
               )}
             </div>
@@ -1574,7 +1702,11 @@ export const DetailModal = ({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" style={{ animation: "spin 0.7s linear infinite" }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
                     Menyimpan...
                   </span>
-                ) : "💾 Simpan"}
+                ) : (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuSave size={14} strokeWidth={2} /> Simpan
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -1595,9 +1727,9 @@ export const DetailModal = ({
                 width: 40, height: 40, borderRadius: "12px",
                 background: "rgba(255,255,255,0.2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "1.2rem",
+                color: "#fff",
               }}>
-                {editDoc ? "✏️" : "📎"}
+                {editDoc ? <LuPencil size={18} strokeWidth={2} /> : <LuPaperclip size={19} strokeWidth={2} />}
               </div>
               <div>
                 <div style={{ color: "#fff", fontWeight: 700, fontSize: "1rem" }}>
@@ -1619,7 +1751,7 @@ export const DetailModal = ({
                   padding: "0.65rem 1rem", fontSize: "0.82rem", marginBottom: "0.75rem",
                   border: "1.5px solid #fecaca", display: "flex", alignItems: "center", gap: "0.5rem",
                 }}>
-                  <span>⚠️</span> {docError}
+                  <LuTriangleAlert size={15} strokeWidth={2} /> {docError}
                 </div>
               )}
 
@@ -1629,8 +1761,8 @@ export const DetailModal = ({
                   background: "#eff6ff", border: "1.5px solid #bfdbfe", borderRadius: "10px",
                   padding: "0.75rem 1rem", display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.75rem"
                 }}>
-                  <span style={{ fontSize: "1.5rem" }}>
-                    {TRAVEL_DOC_TYPES.find(t => t.key === docJenis)?.icon || "✈️"}
+                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1e40af" }}>
+                    <TravelDocIcon typeKey={docJenis} size={22} />
                   </span>
                   <div>
                     <div style={{ fontWeight: 700, color: "#1e40af", fontSize: "0.9rem" }}>
@@ -1667,9 +1799,14 @@ export const DetailModal = ({
                           gap: "0.25rem",
                         }}
                       >
-                        <span>{docJenis === j.value ? "✓ " : ""}{j.label}</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                          {docJenis === j.value && <LuCheck size={13} strokeWidth={2.5} />}
+                          {j.label}
+                        </span>
                         {j.required && (
-                          <span style={{ color: "#ef4444", fontSize: "0.72rem", fontWeight: 700, flexShrink: 0 }}>★</span>
+                          <span style={{ color: "#ef4444", display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
+                            <LuStar size={11} strokeWidth={2.2} fill="#ef4444" />
+                          </span>
                         )}
                       </button>
                     ))}
@@ -1700,14 +1837,18 @@ export const DetailModal = ({
                 <label htmlFor="doc-file-input" style={{ cursor: "pointer", display: "block" }}>
                   {docFile ? (
                     <div style={{ color: "#059669", fontWeight: 600, fontSize: "0.84rem" }}>
-                      ✅ {docFile.name}
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <LuCircleCheck size={15} strokeWidth={2} /> {docFile.name}
+                      </span>
                       <div style={{ color: "#64748b", fontWeight: 400, fontSize: "0.75rem", marginTop: "2px" }}>
                         {(docFile.size / 1024).toFixed(0)} KB — klik untuk ganti
                       </div>
                     </div>
                   ) : (
                     <div style={{ color: "#94a3b8", fontSize: "0.83rem" }}>
-                      <div style={{ fontSize: "1.5rem", marginBottom: "4px" }}>📄</div>
+                      <div style={{ display: "flex", justifyContent: "center", marginBottom: "4px", color: "#2563eb" }}>
+                        <LuFileText size={22} strokeWidth={1.8} />
+                      </div>
                       <div style={{ fontWeight: 600, color: "#2563eb" }}>Pilih file</div>
                       <div style={{ fontSize: "0.75rem", marginTop: "2px" }}>JPG, PNG, atau PDF</div>
                     </div>
@@ -1741,7 +1882,11 @@ export const DetailModal = ({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" style={{ animation: "spin 0.7s linear infinite" }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
                     Mengupload...
                   </span>
-                ) : "📤 Upload"}
+                ) : (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuSave size={14} strokeWidth={2} /> Simpan
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -1787,9 +1932,9 @@ export const DetailModal = ({
                   width: 40, height: 40, borderRadius: "12px",
                   background: "rgba(255,255,255,0.2)",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontSize: "1.3rem",
+                  color: "#fff",
                 }}>
-                  🧳
+                  <LuLuggage size={20} strokeWidth={2} />
                 </div>
                 <div>
                   <div style={{ color: "#fff", fontWeight: 700, fontSize: "1rem" }}>
@@ -1809,7 +1954,7 @@ export const DetailModal = ({
                     padding: "0.65rem 1rem", fontSize: "0.82rem", marginBottom: "0.75rem",
                     border: "1.5px solid #fecaca", display: "flex", alignItems: "center", gap: "0.5rem",
                   }}>
-                    <span>⚠️</span> {perlengkapanError}
+                    <LuTriangleAlert size={15} strokeWidth={2} /> {perlengkapanError}
                   </div>
                 )}
 
@@ -1901,7 +2046,7 @@ export const DetailModal = ({
                   border: "1px solid #e2e8f0",
                 }}>
                   <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#334155", marginBottom: "0.5rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                    <span>📦</span> Rincian Perlengkapan Termasuk:
+                    <LuPackage size={15} strokeWidth={2} /> Rincian Perlengkapan Termasuk:
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                     {defaultItems.map((item, idx) => (
@@ -1932,7 +2077,9 @@ export const DetailModal = ({
                   border: "1.5px solid #cbd5e1",
                 }}>
                   <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#1e293b", marginBottom: "0.6rem", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <span>💳 Penyesuaian Tagihan Invoice</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuCreditCard size={15} strokeWidth={2} /> Penyesuaian Tagihan Invoice
+                    </span>
                     <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 500 }}>
                       {data?.nomor_invoice ? `Invoice: ${data.nomor_invoice}` : ""}
                     </span>
@@ -1983,7 +2130,11 @@ export const DetailModal = ({
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" style={{ animation: "spin 0.7s linear infinite" }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" /></svg>
                       Menyimpan...
                     </span>
-                  ) : "💾 Simpan Perubahan"}
+                  ) : (
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuSave size={14} strokeWidth={2} /> Simpan Perubahan
+                    </span>
+                  )}
                 </button>
               </div>
             </div>
@@ -2012,10 +2163,9 @@ export const DetailModal = ({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "1.3rem",
                   color: "#fff",
                 }}>
-                  ⚠️
+                  <LuTriangleAlert size={20} strokeWidth={2} />
                 </div>
                 <div>
                   <div style={{ color: "#fff", fontWeight: 800, fontSize: "1.05rem" }}>
@@ -2075,7 +2225,7 @@ export const DetailModal = ({
                   alignItems: "center",
                   gap: "0.5rem",
                 }}>
-                  <span>⚠️</span> {batalError}
+                  <LuTriangleAlert size={15} strokeWidth={2} /> {batalError}
                 </div>
               )}
 
@@ -2179,7 +2329,7 @@ export const DetailModal = ({
                   </>
                 ) : (
                   <>
-                    <span>🚫</span> Konfirmasi Pembatalan
+                    <LuBan size={15} strokeWidth={2} /> Konfirmasi Pembatalan
                   </>
                 )}
               </button>
@@ -2197,8 +2347,8 @@ export const DetailModal = ({
           {/* Header */}
           {!embedded && <div className="modal-header">
             <div>
-              <div className="modal-title">
-                <span>📋</span> Detail Pendaftaran
+              <div className="modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuClipboardList size={18} strokeWidth={2} /> Detail Pendaftaran
               </div>
               {data && (
                 <div className="modal-subtitle">
@@ -2235,7 +2385,9 @@ export const DetailModal = ({
                   }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                        <span style={{ fontSize: "1.4rem" }}>🚫</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, borderRadius: 10, background: "#ffe4e6", color: "#be123c" }}>
+                          <LuBan size={18} strokeWidth={2} />
+                        </span>
                         <div>
                           <div style={{ fontWeight: 800, fontSize: "1.05rem", color: "#9f1239" }}>
                             Informasi Pembatalan
@@ -2286,7 +2438,9 @@ export const DetailModal = ({
                 {!embedded && data.status === "siap_berangkat" && (
                   <div className="verif-stamp-banner">
                     <div className="verif-stamp-left">
-                      <div className="verif-stamp-icon">✓</div>
+                      <div className="verif-stamp-icon">
+                        <LuCheck size={16} strokeWidth={2.6} />
+                      </div>
                       <div>
                         <div className="verif-stamp-title">
                           Pendaftaran Telah Disahkan Menjadi Siap Berangkat
@@ -2300,24 +2454,124 @@ export const DetailModal = ({
                         </div>
                       </div>
                     </div>
-                    <span className="verif-readonly-pill">🔒 Siap Berangkat</span>
+                    <span className="verif-readonly-pill" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuLock size={13} strokeWidth={2.2} /> Siap Berangkat
+                    </span>
                   </div>
                 )}
 
                 {/* ── Banner Perlu Perbaikan dari Manager ── */}
                 {!embedded && data.status === "perlu_perbaikan" && (
                   <div className="verif-perbaikan-banner">
-                    <div className="verif-perbaikan-icon">⚠️</div>
+                    <div className="verif-perbaikan-icon">
+                      <LuTriangleAlert size={18} strokeWidth={2} />
+                    </div>
                     <div className="verif-perbaikan-content">
                       <div className="verif-perbaikan-title">
-                        Pendaftaran Memerlukan Perbaikan Dari Tim Admin
+                        Pendaftaran Memerlukan Perbaikan Dari Tim Admin &amp; Jamaah
                       </div>
                       <div className="verif-perbaikan-desc">
-                        Pendaftaran ini dikembalikan oleh Administration Manager dengan catatan perbaikan berikut:
+                        Pendaftaran ini dikembalikan oleh Administration Manager dengan instruksi perbaikan:
                       </div>
-                      <div className="verif-perbaikan-text">
-                        {data.catatan_verifikasi_manager || "(Tidak ada rincian catatan perbaikan)"}
-                      </div>
+                      {data.catatan_verifikasi_manager && (
+                        <div className="verif-perbaikan-text" style={{ marginBottom: "0.75rem" }}>
+                          <strong>Catatan Manager:</strong> {data.catatan_verifikasi_manager}
+                        </div>
+                      )}
+
+                      {/* Rincian item spesifik yang perlu diperbaiki */}
+                      {data.perbaikan_aktif?.detail && data.perbaikan_aktif.detail.length > 0 && (
+                        <div style={{ marginTop: "0.6rem", marginBottom: "0.85rem" }}>
+                          <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#92400e", marginBottom: "0.4rem" }}>
+                            Rincian Item yang Perlu Diperbaiki:
+                          </div>
+                          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                            {data.perbaikan_aktif.detail.map((item) => (
+                              <div
+                                key={item.id}
+                                style={{
+                                  background: "#ffffff",
+                                  border: "1px solid #fed7aa",
+                                  borderRadius: 8,
+                                  padding: "0.6rem 0.75rem",
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                  gap: "0.5rem",
+                                  flexWrap: "wrap",
+                                }}
+                              >
+                                <div>
+                                  <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#1e293b", display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                                    {item.kategori === "dokumen" ? <LuFileText size={14} strokeWidth={2} /> : item.kategori === "pembayaran" ? <LuCreditCard size={14} strokeWidth={2} /> : <LuUserRound size={14} strokeWidth={2} />}
+                                    <span>{item.nama_item}</span>
+                                  </div>
+                                  <div style={{ fontSize: "0.78rem", color: "#b45309", marginTop: 2 }}>
+                                    <strong>Alasan:</strong> {item.alasan}
+                                  </div>
+                                </div>
+                                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                  <span
+                                    style={{
+                                      fontSize: "0.72rem",
+                                      fontWeight: 700,
+                                      padding: "2px 8px",
+                                      borderRadius: 999,
+                                      background:
+                                        item.status === "diterima"
+                                          ? "#d1fae5"
+                                          : item.status === "sudah_diperbaiki"
+                                          ? "#e0f2fe"
+                                          : "#fef3c7",
+                                      color:
+                                        item.status === "diterima"
+                                          ? "#065f46"
+                                          : item.status === "sudah_diperbaiki"
+                                          ? "#0369a1"
+                                          : "#92400e",
+                                    }}
+                                  >
+                                    {item.status === "diterima" ? (
+                                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                        <LuCheck size={12} strokeWidth={2.5} /> Diterima
+                                      </span>
+                                    ) : item.status === "sudah_diperbaiki" ? (
+                                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                        <LuRefreshCw size={12} strokeWidth={2.2} /> Sudah Diperbaiki Jamaah
+                                      </span>
+                                    ) : (
+                                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                        <LuTriangleAlert size={12} strokeWidth={2.2} /> Menunggu Perbaikan
+                                      </span>
+                                    )}
+                                  </span>
+                                  {item.kategori === "biodata" && item.status === "sudah_diperbaiki" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTerimaItemPerbaikan(item.id)}
+                                      style={{
+                                        background: "#10b981",
+                                        color: "#ffffff",
+                                        border: "none",
+                                        borderRadius: 6,
+                                        padding: "3px 8px",
+                                        fontSize: "0.74rem",
+                                        fontWeight: 700,
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                        <LuCheck size={12} strokeWidth={2.5} /> Terima Perbaikan Biodata
+                                      </span>
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       <div style={{ marginTop: 12 }}>
                         <button
                           type="button"
@@ -2329,7 +2583,11 @@ export const DetailModal = ({
                             boxShadow: "0 2px 8px rgba(220, 38, 38, 0.3)",
                           }}
                         >
-                          {submittingAjukan ? "Mengajukan..." : "🛡️ Ajukan Verifikasi Ulang ke Manager"}
+                          {submittingAjukan ? "Mengajukan..." : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                              <LuShieldCheck size={15} strokeWidth={2} /> Ajukan Verifikasi Ulang ke Manager
+                            </span>
+                          )}
                         </button>
                       </div>
                     </div>
@@ -2339,11 +2597,17 @@ export const DetailModal = ({
                 {/* ── 1. Ringkasan Pendaftaran & Tagihan ── */}
                 {!embedded && (<div className="modal-section">
                   <div className="modal-section-title">
-                    <span>📋 Ringkasan Pendaftaran &amp; Tagihan</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuClipboardList size={15} strokeWidth={2} /> Ringkasan Pendaftaran &amp; Tagihan
+                    </span>
                     {data.status === "siap_berangkat" ? (
-                      <span className="status-pill status-selesai">✓ Siap Berangkat</span>
+                      <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuCheck size={12} strokeWidth={2.5} /> Siap Berangkat
+                      </span>
                     ) : data.status === "perlu_perbaikan" ? (
-                      <span className="status-pill status-batal">⚠️ Perlu Perbaikan</span>
+                      <span className="status-pill status-batal" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuTriangleAlert size={12} strokeWidth={2.2} /> Perlu Perbaikan
+                      </span>
                     ) : (
                       <StatusPill value={data.status} />
                     )}
@@ -2407,7 +2671,7 @@ export const DetailModal = ({
                               : "#374151",
                         }}
                       >
-                        {data.registered_by_label ?? "👤 Customer"}
+                        {data.registered_by_label ?? "Customer"}
                       </span>
                     </div>
                   </div>
@@ -2416,7 +2680,9 @@ export const DetailModal = ({
                 {/* ── 2. Data Jamaah ── */}
                 <div className="modal-section">
                   <div className="modal-section-title">
-                    <span>👥 {embedded ? "Informasi Biodata Jamaah" : "Data Jamaah"}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuUsers size={15} strokeWidth={2} /> {embedded ? "Informasi Biodata Jamaah" : "Data Jamaah"}
+                    </span>
                     {!isEditingJamaah && data.status !== "batal" && (
                       <button
                         type="button"
@@ -2424,7 +2690,9 @@ export const DetailModal = ({
                         style={{ padding: "0.35rem 0.75rem", fontSize: "0.78rem" }}
                         onClick={handleOpenEditJamaah}
                       >
-                        ✏️ Edit Data Jamaah
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                          <LuPencil size={13} strokeWidth={2} /> Edit Data Jamaah
+                        </span>
                       </button>
                     )}
                   </div>
@@ -2445,7 +2713,7 @@ export const DetailModal = ({
                         gap: "0.45rem",
                       }}
                     >
-                      <span>✅</span>
+                      <LuCircleCheck size={15} strokeWidth={2} />
                       <span>{editJamaahSuccess}</span>
                     </div>
                   )}
@@ -2476,7 +2744,9 @@ export const DetailModal = ({
                               fontWeight: 600,
                             }}
                           >
-                            ⚠️ {editJamaahError}
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                              <LuTriangleAlert size={14} strokeWidth={2} /> {editJamaahError}
+                            </span>
                           </div>
                         )}
 
@@ -2883,7 +3153,9 @@ export const DetailModal = ({
                 {!embedded && (
                   <div className="modal-section">
                     <div className="modal-section-title">
-                      <span>🕌 Informasi Paket Umrah &amp; Perlengkapan</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <LuBuilding2 size={15} strokeWidth={2} /> Informasi Paket Umrah &amp; Perlengkapan
+                      </span>
                     </div>
                     <div className="modal-grid-3">
                       <div className="modal-info-item">
@@ -2922,8 +3194,19 @@ export const DetailModal = ({
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-                          <span style={{ fontSize: "1.2rem", color: data.ambil_perlengkapan ? "#16a34a" : "#94a3b8" }}>
-                            {data.ambil_perlengkapan ? "☑" : "☐"}
+                          <span style={{
+                            width: 20,
+                            height: 20,
+                            borderRadius: 6,
+                            border: `1.5px solid ${data.ambil_perlengkapan ? "#16a34a" : "#94a3b8"}`,
+                            background: data.ambil_perlengkapan ? "#16a34a" : "#ffffff",
+                            color: "#ffffff",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                          }}>
+                            {data.ambil_perlengkapan && <LuCheck size={13} strokeWidth={2.8} />}
                           </span>
                           <div>
                             <div
@@ -2978,7 +3261,7 @@ export const DetailModal = ({
                               transition: "all 0.15s ease",
                             }}
                           >
-                            ✏️ Ubah Perlengkapan
+                            <LuPencil size={13} strokeWidth={2} /> Ubah Perlengkapan
                           </button>
                         </div>
                       </div>
@@ -2989,7 +3272,9 @@ export const DetailModal = ({
                 {/* ── 4. Riwayat & Ringkasan Pembayaran ── */}
                 {!embedded && (<div className="modal-section">
                   <div className="modal-section-title">
-                    <span>💳 Riwayat &amp; Ringkasan Pembayaran</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuCreditCard size={15} strokeWidth={2} /> Riwayat &amp; Ringkasan Pembayaran
+                    </span>
                     <button style={addBtn} onClick={openAddPay}>
                       + Tambah Pembayaran
                     </button>
@@ -3163,8 +3448,8 @@ export const DetailModal = ({
                               {payLabel(i)}
                               {pay.tanggal ? ` — ${fmtDate(pay.tanggal)}` : ""}
                             </span>
-                            <span style={{ fontSize: "0.75rem", color: "#15803d", fontWeight: 600 }}>
-                              {pay.metode_pembayaran?.toLowerCase() === "tunai" ? "💵 " : "🏦 "}
+                            <span style={{ fontSize: "0.75rem", color: "#15803d", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                              {pay.metode_pembayaran?.toLowerCase() === "tunai" ? <LuBanknote size={13} strokeWidth={2} /> : <LuLandmark size={13} strokeWidth={2} />}
                               {formatPayMethodLabel(pay.metode_pembayaran, pay.bank_tujuan, pay.metode_label)}
                             </span>
                           </div>
@@ -3191,18 +3476,28 @@ export const DetailModal = ({
                               rel="noreferrer"
                               style={{ ...actionBtn("#059669"), textDecoration: "none" }}
                             >
-                              👁️ Lihat Bukti
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                                <LuEye size={13} strokeWidth={2} /> Lihat Bukti
+                              </span>
                             </a>
                           )}
                           <button style={actionBtn("#1a6b43")} onClick={() => openEditPay(pay)}>
-                            ✏ Edit
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                              <LuPencil size={12} strokeWidth={2} /> Edit
+                            </span>
                           </button>
                           <button
                             style={actionBtn("#ef4444")}
                             onClick={() => deletePay(pay.id)}
                             disabled={deletingPayId === pay.id}
                           >
-                            {deletingPayId === pay.id ? "⏳" : "🗑 Hapus"}
+                            {deletingPayId === pay.id ? (
+                              <LuHourglass size={12} strokeWidth={2} />
+                            ) : (
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                <LuTrash2 size={12} strokeWidth={2} /> Hapus
+                              </span>
+                            )}
                           </button>
                         </div>
                       </div>
@@ -3213,9 +3508,11 @@ export const DetailModal = ({
                 {/* ── 5. Dokumen Persyaratan ── */}
                 <div className="modal-section">
                   <div className="modal-section-title">
-                    <span>📄 {embedded ? "Dokumen Persyaratan Jamaah" : "Dokumen Persyaratan"}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuFileText size={15} strokeWidth={2} /> {embedded ? "Dokumen Persyaratan Jamaah" : "Dokumen Persyaratan"}
+                    </span>
                     <button style={addBtn} onClick={openAddDoc}>
-                      + Upload Dokumen
+                      + Unggah Dokumen
                     </button>
                   </div>
 
@@ -3247,7 +3544,9 @@ export const DetailModal = ({
                                   className="modal-doc-btn-preview"
                                   title="Lihat file dokumen"
                                 >
-                                  👁️ Lihat
+                                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                    <LuEye size={13} strokeWidth={2} /> Lihat
+                                  </span>
                                 </a>
                               )}
                               <button
@@ -3256,7 +3555,7 @@ export const DetailModal = ({
                                 onClick={() => openEditDoc(dok)}
                                 title="Edit dokumen"
                               >
-                                ✏
+                                <LuPencil size={12} strokeWidth={2} />
                               </button>
                               <button
                                 type="button"
@@ -3265,7 +3564,7 @@ export const DetailModal = ({
                                 disabled={deletingDocId === dok.id}
                                 title="Hapus dokumen"
                               >
-                                {deletingDocId === dok.id ? "⏳" : "🗑"}
+                                {deletingDocId === dok.id ? <LuHourglass size={12} strokeWidth={2} /> : <LuTrash2 size={12} strokeWidth={2} />}
                               </button>
                             </div>
                           </div>
@@ -3277,7 +3576,9 @@ export const DetailModal = ({
                 {/* ── 6. Dokumen Perjalanan Jamaah (Read-Only) ── */}
                 <div className="modal-section">
                   <div className="modal-section-title">
-                    <span>✈️ {embedded ? "Dokumen Perjalanan Jamaah" : "Dokumen Perjalanan"}</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuPlane size={15} strokeWidth={2} /> {embedded ? "Dokumen Perjalanan Jamaah" : "Dokumen Perjalanan"}
+                    </span>
                     <span style={{ fontSize: "0.74rem", color: "#64748b", fontWeight: 600 }}>
                       Dikelola Administration Manager
                     </span>
@@ -3291,7 +3592,9 @@ export const DetailModal = ({
                         <div key={t.key} className="modal-doc-item" style={{ background: hasFile ? "#f8fafc" : "#fafafa" }}>
                           <div className="modal-doc-info">
                             <span className="modal-doc-name" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                              <span style={{ fontSize: "1.1rem" }}>{t.icon}</span>
+                              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#1a6b43" }}>
+                                <TravelDocIcon typeKey={t.key} size={16} />
+                              </span>
                               <span style={{ fontWeight: 600 }}>{t.label}</span>
                             </span>
                             <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", marginTop: 2 }}>
@@ -3322,7 +3625,9 @@ export const DetailModal = ({
                                 className="modal-doc-btn-preview"
                                 title={`Lihat ${t.label}`}
                               >
-                                👁️ Lihat
+                                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                                  <LuEye size={13} strokeWidth={2} /> Lihat
+                                </span>
                               </a>
                             ) : (
                               <span
@@ -3346,9 +3651,13 @@ export const DetailModal = ({
                 {/* ── 7. Admin PIC / Penanggung Jawab ── */}
                 {!embedded && (<div className="modal-assign-section">
                   <div className="modal-section-title" style={{ color: "#166534" }}>
-                    <span>👷 Admin PIC / Penanggung Jawab</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuUserCheck size={15} strokeWidth={2} /> Admin PIC / Penanggung Jawab
+                    </span>
                     {data.admin_pic ? (
-                      <span className="modal-pic-badge">✓ Ditugaskan</span>
+                      <span className="modal-pic-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                        <LuCheck size={12} strokeWidth={2.5} /> Ditugaskan
+                      </span>
                     ) : (
                       <span className="status-pill status-menunggu">Belum Ditugaskan</span>
                     )}
@@ -3374,7 +3683,7 @@ export const DetailModal = ({
                               alignItems: "center",
                               gap: "0.25rem",
                             }}>
-                              ✓ Tanggung Jawab Anda
+                              <LuCheck size={12} strokeWidth={2.5} /> Tanggung Jawab Anda
                             </span>
                           )}
                         </div>
@@ -3392,22 +3701,28 @@ export const DetailModal = ({
                           style={{ padding: "0.45rem 0.85rem", fontSize: "0.78rem" }}
                           onClick={() => setShowAssignModal(true)}
                         >
-                          🔄 Ganti PIC
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            <LuRefreshCw size={13} strokeWidth={2} /> Ganti PIC
+                          </span>
                         </button>
                       )}
                     </div>
                   ) : assignSuccess ? (
-                    <div className="modal-assign-success">
-                      ✅ Berhasil! Anda telah menjadi PIC untuk pendaftaran ini.
+                    <div className="modal-assign-success" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuCircleCheck size={16} strokeWidth={2} /> Berhasil! Anda telah menjadi PIC untuk pendaftaran ini.
                     </div>
                   ) : (
                     <div className="modal-assign-empty">
-                      <div className="modal-assign-empty-icon">👤</div>
+                      <div className="modal-assign-empty-icon" style={{ display: "flex", justifyContent: "center" }}>
+                        <LuUserRound size={24} strokeWidth={1.8} />
+                      </div>
                       <div className="modal-assign-empty-text">
                         Belum ada Admin yang bertanggung jawab atas pendaftaran ini.
                       </div>
                       {assignError && (
-                        <div className="modal-assign-error">⚠️ {assignError}</div>
+                        <div className="modal-assign-error" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.35rem" }}>
+                          <LuTriangleAlert size={14} strokeWidth={2} /> {assignError}
+                        </div>
                       )}
                       <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", justifyContent: "center", marginTop: "0.5rem" }}>
                         {/* Jika Administration Manager, sediakan opsi Tugaskan ke Admin */}
@@ -3417,7 +3732,7 @@ export const DetailModal = ({
                             className="modal-btn-primary"
                             onClick={() => setShowAssignModal(true)}
                           >
-                            <span>👥</span> Tugaskan ke Admin
+                            <LuUsers size={15} strokeWidth={2} /> Tugaskan ke Admin
                           </button>
                         )}
                         {/* Tombol Jadikan Saya PIC (HANYA INI yang tampil untuk Admin biasa) */}
@@ -3430,7 +3745,7 @@ export const DetailModal = ({
                           {assigning ? (
                             <><div className="mini-spin-w" /> Memproses...</>
                           ) : (
-                            <><span>🙋</span> Jadikan Saya PIC</>
+                            <><LuUserCheck size={15} strokeWidth={2} /> Jadikan Saya PIC</>
                           )}
                         </button>
                       </div>
@@ -3450,7 +3765,9 @@ export const DetailModal = ({
                   className="modal-btn-secondary"
                   onClick={handleOpenInvoice}
                 >
-                  📄 Buka Lembar Invoice
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuFileText size={14} strokeWidth={2} /> Buka Lembar Invoice
+                  </span>
                 </button>
               )}
               {data && data.status !== "batal" && data.status !== "selesai" && data.status !== "kadaluarsa" && (
@@ -3471,7 +3788,7 @@ export const DetailModal = ({
                   }}
                   onClick={() => setShowBatalModal(true)}
                 >
-                  <span>⚠️</span> Batalkan Pendaftaran
+                  <LuTriangleAlert size={15} strokeWidth={2} /> Batalkan Pendaftaran
                 </button>
               )}
             </div>
@@ -3483,7 +3800,7 @@ export const DetailModal = ({
                   className="modal-btn-primary"
                   onClick={() => setShowAssignModal(true)}
                 >
-                  <span>👥</span> Assign PIC
+                  <LuUsers size={15} strokeWidth={2} /> Assign PIC
                 </button>
               )}
               <button type="button" className="modal-btn-secondary" onClick={onClose}>
@@ -3701,7 +4018,7 @@ const GrupDetailModal = ({
       const res = await axios.post(`${API}/admin/pendaftaran/${first.nomor_pendaftaran}/ajukan-verifikasi`, {}, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      showToast("success", res.data?.message || "✓ Pendaftaran grup berhasil diajukan ulang ke Administration Manager.");
+      showToast("success", res.data?.message || "Pendaftaran grup berhasil diajukan ulang ke Administration Manager.");
       setGroupStatus("menunggu_verifikasi_manager");
       dirtyRef.current = true;
       window.dispatchEvent(new Event("admin-badge-refresh"));
@@ -3777,7 +4094,7 @@ const GrupDetailModal = ({
       });
       setShowPayModal(false);
       dirtyRef.current = true;
-      showToast("success", "Pembayaran berhasil dicatat dan langsung diterima.");
+      showToast("success", "Pembayaran berhasil disimpan dan langsung diterima.");
       await fetchGroupDetail();
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err) ? (err.response?.data?.error ?? "Pembayaran gagal disimpan.") : "Pembayaran gagal disimpan.";
@@ -3805,9 +4122,9 @@ const GrupDetailModal = ({
                 width: 40, height: 40, borderRadius: "12px",
                 background: "rgba(255,255,255,0.2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: "1.2rem",
+                color: "#fff",
               }}>
-                💳
+                <LuCreditCard size={19} strokeWidth={2} />
               </div>
               <div>
                 <div style={{ color: "#fff", fontWeight: 700, fontSize: "1rem" }}>
@@ -3826,7 +4143,7 @@ const GrupDetailModal = ({
                   padding: "0.65rem 1rem", fontSize: "0.82rem", marginBottom: "0.75rem",
                   border: "1.5px solid #fecaca", display: "flex", alignItems: "center", gap: "0.5rem",
                 }}>
-                  <span>⚠️</span> {payError}
+                  <LuTriangleAlert size={15} strokeWidth={2} /> {payError}
                 </div>
               )}
 
@@ -3933,14 +4250,18 @@ const GrupDetailModal = ({
                     <label htmlFor="pay-file-input-grup" style={{ cursor: "pointer", display: "block" }}>
                       {payFile ? (
                         <div style={{ color: "#059669", fontWeight: 600, fontSize: "0.84rem" }}>
-                          ✅ {payFile.name}
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                            <LuCircleCheck size={15} strokeWidth={2} /> {payFile.name}
+                          </span>
                           <div style={{ color: "#64748b", fontWeight: 400, fontSize: "0.75rem", marginTop: "2px" }}>
                             {(payFile.size / 1024).toFixed(0)} KB — klik untuk ganti
                           </div>
                         </div>
                       ) : (
                         <div style={{ color: "#94a3b8", fontSize: "0.83rem" }}>
-                          <div style={{ fontSize: "1.3rem", marginBottom: "3px" }}>📎</div>
+                          <div style={{ display: "flex", justifyContent: "center", marginBottom: "3px", color: "#1a6b43" }}>
+                            <LuPaperclip size={20} strokeWidth={1.8} />
+                          </div>
                           <div style={{ fontWeight: 600, color: "#1a6b43" }}>Pilih file bukti (opsional)</div>
                           <div style={{ fontSize: "0.75rem", marginTop: "2px" }}>JPG, PNG, atau PDF</div>
                         </div>
@@ -3958,8 +4279,12 @@ const GrupDetailModal = ({
                   color: "#166534",
                   fontSize: "0.78rem",
                   lineHeight: 1.4,
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "0.45rem",
                 }}>
-                  💵 <strong>Pembayaran Tunai di Kantor:</strong> Transaksi langsung dicatat dengan status <strong>Diterima</strong> tanpa memerlukan bukti transfer.
+                  <LuBanknote size={16} strokeWidth={2} style={{ flexShrink: 0, marginTop: 1 }} />
+                  <span><strong>Pembayaran Tunai di Kantor:</strong> Transaksi langsung dicatat dengan status <strong>Diterima</strong> tanpa memerlukan bukti transfer.</span>
                 </div>
               )}
             </div>
@@ -3981,7 +4306,9 @@ const GrupDetailModal = ({
           {/* Header */}
           <div className="modal-header">
             <div>
-              <div className="modal-title">👥 Detail Grup{kontakUtama ? ` ${kontakUtama}` : ""}</div>
+              <div className="modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuUsers size={18} strokeWidth={2} /> Detail Grup{kontakUtama ? ` ${kontakUtama}` : ""}
+              </div>
               <div className="modal-subtitle">{nomorInvoice}</div>
             </div>
             <button type="button" className="modal-close-btn" onClick={handleClose} aria-label="Tutup"><LuX size={16} /></button>
@@ -4000,7 +4327,9 @@ const GrupDetailModal = ({
                 alignItems: "flex-start",
                 gap: "0.75rem",
               }}>
-                <span style={{ fontSize: "1.4rem" }}>⚠️</span>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#dc2626", flexShrink: 0, marginTop: 2 }}>
+                  <LuTriangleAlert size={20} strokeWidth={2} />
+                </span>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 800, fontSize: "0.92rem", color: "#991b1b" }}>
                     Pendaftaran Grup Perlu Perbaikan (Administration Manager)
@@ -4025,7 +4354,11 @@ const GrupDetailModal = ({
                         boxShadow: "0 2px 6px rgba(220, 38, 38, 0.3)",
                       }}
                     >
-                      {submittingAjukanGrup ? "Mengajukan..." : "🛡️ Ajukan Verifikasi Ulang Grup ke Manager"}
+                      {submittingAjukanGrup ? "Mengajukan..." : (
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                          <LuShieldCheck size={15} strokeWidth={2} /> Ajukan Verifikasi Ulang Grup ke Manager
+                        </span>
+                      )}
                     </button>
                   </div>
                 </div>
@@ -4035,11 +4368,17 @@ const GrupDetailModal = ({
             {/* ── Bagian 1 — Ringkasan Pendaftaran & Tagihan ── */}
             <div className="modal-section">
               <div className="modal-section-title">
-                <span>📋 Ringkasan Pendaftaran &amp; Tagihan</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuClipboardList size={15} strokeWidth={2} /> Ringkasan Pendaftaran &amp; Tagihan
+                </span>
                 {groupStatus === "siap_berangkat" ? (
-                  <span className="status-pill status-selesai">✓ Siap Berangkat</span>
+                  <span className="status-pill status-selesai" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <LuCheck size={12} strokeWidth={2.5} /> Siap Berangkat
+                  </span>
                 ) : groupStatus === "perlu_perbaikan" ? (
-                  <span className="status-pill status-batal">⚠️ Perlu Perbaikan</span>
+                  <span className="status-pill status-batal" style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                    <LuTriangleAlert size={12} strokeWidth={2.2} /> Perlu Perbaikan
+                  </span>
                 ) : (
                   <StatusPill value={groupStatus || first?.status || ""} />
                 )}
@@ -4109,7 +4448,7 @@ const GrupDetailModal = ({
                           : "#374151",
                     }}
                   >
-                    {regByLabel || first?.registered_by_label || "👤 Customer"}
+                    {regByLabel || first?.registered_by_label || "Customer"}
                   </span>
                 </div>
               </div>
@@ -4118,7 +4457,9 @@ const GrupDetailModal = ({
             {/* ── Bagian 2 — Ringkasan Invoice & Pembayaran ── */}
             <div className="modal-section">
               <div className="modal-section-title">
-                <span>💳 Ringkasan Invoice</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuCreditCard size={15} strokeWidth={2} /> Ringkasan Invoice
+                </span>
                 <button style={addBtn} onClick={openAddPay}>
                   + Tambah Pembayaran
                 </button>
@@ -4201,7 +4542,9 @@ const GrupDetailModal = ({
                         borderRadius: 8,
                       }}
                     >
-                      🧳 Total Perlengkapan Tambahan: <strong>{fmtRupiah(totalPerlengkapan)}</strong>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <LuLuggage size={14} strokeWidth={2} /> Total Perlengkapan Tambahan: <strong>{fmtRupiah(totalPerlengkapan)}</strong>
+                      </span>
                     </div>
                   )}
                 </div>
@@ -4269,7 +4612,9 @@ const GrupDetailModal = ({
                           transition: "all 0.15s ease",
                         }}
                       >
-                        🔗 Lihat Invoice ↗
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                          <LuExternalLink size={13} strokeWidth={2} /> Lihat Invoice
+                        </span>
                       </button>
                     )}
                   </div>
@@ -4280,7 +4625,9 @@ const GrupDetailModal = ({
             {/* ── Bagian 3 — Daftar Jamaah (accordion: hanya satu terbuka; state berdasarkan nomor_pendaftaran) ── */}
             <div className="modal-section">
               <div className="modal-section-title">
-                <span>👤 Daftar Jamaah ({jamaahInGrup.length} Orang)</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuUserRound size={15} strokeWidth={2} /> Daftar Jamaah ({jamaahInGrup.length} Orang)
+                </span>
               </div>
               <div className="grup-acc-list">
                 {jamaahInGrup.map((j, i) => {
@@ -4338,7 +4685,9 @@ const GrupDetailModal = ({
                   className="modal-btn-secondary"
                   onClick={handleOpenInvoice}
                 >
-                  📄 Buka Lembar Invoice
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <LuFileText size={14} strokeWidth={2} /> Buka Lembar Invoice
+                  </span>
                 </button>
               )}
             </div>
@@ -4382,19 +4731,37 @@ const PendaftaranGrupView = ({
       {!loading && (
         <div className="pendaftaran-stats-row">
           {[
-            { icon: "🧾", label: "Total Invoice", value: totalInvoice, cls: "" },
-            { icon: "🔄", label: "Invoice DP", value: invoiceDP, cls: "s-proses" },
-            { icon: "✅", label: "Invoice Lunas", value: invoiceLunas, cls: "s-selesai" },
-            { icon: "👥", label: "Invoice Grup", value: groups.length, cls: "" },
-          ].map(s => (
-            <div className={`pendaftaran-stat-card ${s.cls}`} key={s.label}>
-              <div className="pendaftaran-stat-icon">{s.icon}</div>
-              <div>
-                <div className="pendaftaran-stat-value">{s.value}</div>
-                <div className="pendaftaran-stat-label">{s.label}</div>
+            { icon: LuReceipt, label: "Total Invoice", value: totalInvoice, cls: "", color: "#64748b", bg: "#f1f5f9" },
+            { icon: LuRefreshCw, label: "Invoice DP", value: invoiceDP, cls: "s-proses", color: "#2563eb", bg: "#eff6ff" },
+            { icon: LuCircleCheck, label: "Invoice Lunas", value: invoiceLunas, cls: "s-selesai", color: "#16a34a", bg: "#f0fdf4" },
+            { icon: LuUsers, label: "Invoice Grup", value: groups.length, cls: "", color: "#1a6b43", bg: "#ecfdf5" },
+          ].map((s) => {
+            const Icon = s.icon;
+            return (
+              <div className={`pendaftaran-stat-card ${s.cls}`} key={s.label}>
+                <div
+                  className="pendaftaran-stat-icon"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: "38px",
+                    height: "38px",
+                    minWidth: "38px",
+                    borderRadius: "10px",
+                    backgroundColor: s.bg,
+                    color: s.color,
+                  }}
+                >
+                  <Icon size={20} strokeWidth={2.2} />
+                </div>
+                <div>
+                  <div className="pendaftaran-stat-value">{s.value}</div>
+                  <div className="pendaftaran-stat-label">{s.label}</div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -4428,7 +4795,9 @@ const PendaftaranGrupView = ({
               <tr>
                 <td colSpan={8}>
                   <div className="table-empty">
-                    <div className="table-empty-icon">👥</div>
+                    <div className="table-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+                      <LuUsers size={34} strokeWidth={1.6} />
+                    </div>
                     <p>Belum ada pendaftaran grup (lebih dari 1 jamaah per invoice).</p>
                   </div>
                 </td>
@@ -4447,8 +4816,8 @@ const PendaftaranGrupView = ({
                     </div>
                   </td>
                   <td>
-                    <span style={{ background: "#f0fdf4", color: "#1a6b43", borderRadius: 999, padding: "0.2rem 0.65rem", fontSize: "0.78rem", fontWeight: 700 }}>
-                      👥 {g.jamaah.length} Orang
+                    <span style={{ background: "#f0fdf4", color: "#1a6b43", borderRadius: 999, padding: "0.2rem 0.65rem", fontSize: "0.78rem", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                      <LuUsers size={13} strokeWidth={2} /> {g.jamaah.length} Orang
                     </span>
                   </td>
                   <td><span className="paket-name-small">{g.paket}</span></td>
@@ -4618,54 +4987,153 @@ const AdminPendaftaran = () => {
           className={`view-tab ${activeView === "semua" ? "active" : ""}`}
           onClick={() => setActiveView("semua")}
         >
-          📋 Semua Pendaftaran
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+            <LuClipboardList size={15} strokeWidth={2} /> Semua Pendaftaran
+          </span>
           <span className="view-tab-count">{list.length}</span>
         </button>
         <button
           className={`view-tab ${activeView === "grup" ? "active" : ""}`}
           onClick={() => setActiveView("grup")}
         >
-          👥 Pendaftaran Grup
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+            <LuUsers size={15} strokeWidth={2} /> Pendaftaran Grup
+          </span>
           <span className="view-tab-count">{groupByInvoice(list).length}</span>
         </button>
         <button
           className={`view-tab ${activeView === "milik-saya" ? "active" : ""}`}
           onClick={() => setActiveView("milik-saya")}
         >
-          👤 Jamaah Saya (PIC)
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+            <LuUserRound size={15} strokeWidth={2} /> Jamaah Saya (PIC)
+          </span>
         </button>
       </div>
 
       {activeView === "semua" ? (
         <>
-          {/* ── Stats ── */}
-          {!loading && (
-            <div className="pendaftaran-stats-row">
-              {[
-                { icon: "📋", label: "Total", value: list.length, cls: "", filter: "semua" },
-                { icon: "⏳", label: "Proses", value: countByStatus("proses"), cls: "s-proses", filter: "proses" },
-                { icon: "🛡️", label: "Verifikasi Manager", value: countByStatus("menunggu_verifikasi_manager"), cls: "s-proses", filter: "menunggu_verifikasi_manager" },
-                { icon: "⚠️", label: "Perlu Perbaikan", value: countByStatus("perlu_perbaikan"), cls: "s-batal", filter: "perlu_perbaikan" },
-                { icon: "✈️", label: "Siap Berangkat", value: countByStatus("siap_berangkat"), cls: "s-siap", filter: "siap_berangkat" },
-                { icon: "✅", label: "Selesai", value: countByStatus("selesai"), cls: "s-selesai", filter: "selesai" },
-                { icon: "❌", label: "Batal", value: countByStatus("batal"), cls: "s-batal", filter: "batal" },
-                { icon: "⏰", label: "Kadaluarsa", value: countByStatus("kadaluarsa"), cls: "s-kadaluarsa", filter: "kadaluarsa" },
-              ].map((s) => (
-                <div
-                  className={`pendaftaran-stat-card ${s.cls}`}
-                  key={s.label}
-                  onClick={() => setFilterStatus(s.filter)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <div className="pendaftaran-stat-icon">{s.icon}</div>
-                  <div>
-                    <div className="pendaftaran-stat-value">{s.value}</div>
-                    <div className="pendaftaran-stat-label">{s.label}</div>
-                  </div>
-                </div>
-              ))}
+          
+          
+{/* ── Stats ── */}
+{!loading && (
+  <div className="pendaftaran-stats-row">
+    {[
+      {
+        icon: LuClipboardList,
+        label: "Total",
+        value: list.length,
+        cls: "",
+        filter: "semua",
+        color: "#1a6b43",
+        bg: "#ecfdf5",
+      },
+      {
+        icon: LuHourglass,
+        label: "Proses",
+        value: countByStatus("proses"),
+        cls: "s-proses",
+        filter: "proses",
+        color: "#2563eb",
+        bg: "#eff6ff",
+      },
+      {
+        icon: LuShieldCheck,
+        label: "Verifikasi Manager",
+        value: countByStatus("menunggu_verifikasi_manager"),
+        cls: "s-proses",
+        filter: "menunggu_verifikasi_manager",
+        color: "#d97706",
+        bg: "#fffbeb",
+      },
+      {
+        icon: LuTriangleAlert,
+        label: "Perlu Perbaikan",
+        value: countByStatus("perlu_perbaikan"),
+        cls: "s-batal",
+        filter: "perlu_perbaikan",
+        color: "#dc2626",
+        bg: "#fef2f2",
+      },
+      {
+        icon: LuPlane,
+        label: "Siap Berangkat",
+        value: countByStatus("siap_berangkat"),
+        cls: "s-siap",
+        filter: "siap_berangkat",
+        color: "#1a6b43",
+        bg: "#ecfdf5",
+      },
+      {
+        icon: LuPartyPopper,
+        label: "Selesai",
+        value: countByStatus("selesai"),
+        cls: "s-selesai",
+        filter: "selesai",
+        color: "#16a34a",
+        bg: "#f0fdf4",
+      },
+      {
+        icon: LuCircleX,
+        label: "Batal",
+        value: countByStatus("batal"),
+        cls: "s-batal",
+        filter: "batal",
+        color: "#dc2626",
+        bg: "#fef2f2",
+      },
+      {
+        icon: LuHourglass,
+        label: "Kadaluarsa",
+        value: countByStatus("kadaluarsa"),
+        cls: "s-kadaluarsa",
+        filter: "kadaluarsa",
+        color: "#64748b",
+        bg: "#f1f5f9",
+      },
+    ].map((s) => {
+      const Icon = s.icon;
+
+      return (
+        <div
+          className={`pendaftaran-stat-card ${s.cls}`}
+          key={s.label}
+          onClick={() => setFilterStatus(s.filter)}
+          style={{
+            cursor: "pointer",
+          }}
+        >
+          <div
+            className="pendaftaran-stat-icon"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: "38px",
+              height: "38px",
+              minWidth: "38px",
+              borderRadius: "10px",
+              backgroundColor: s.bg,
+              color: s.color,
+            }}
+          >
+            <Icon size={20} strokeWidth={2.2} />
+          </div>
+
+          <div>
+            <div className="pendaftaran-stat-value">
+              {s.value}
             </div>
-          )}
+            <div className="pendaftaran-stat-label">
+              {s.label}
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+)}
+
 
           {/* ── Active Admin Filter Banner ── */}
           {filterAdminId && (
@@ -4695,7 +5163,9 @@ const AdminPendaftaran = () => {
                   navigate({ search: next.toString() ? `?${next.toString()}` : "" });
                 }}
               >
-                ✕ Tampilkan Semua Pendaftaran
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuX size={13} strokeWidth={2.5} /> Tampilkan Semua Pendaftaran
+                </span>
               </button>
             </div>
           )}
@@ -4795,7 +5265,9 @@ const AdminPendaftaran = () => {
                   <tr>
                     <td colSpan={9}>
                       <div className="table-empty">
-                        <div className="table-empty-icon">👥</div>
+                        <div className="table-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+                      <LuUsers size={34} strokeWidth={1.6} />
+                    </div>
                         <p style={{ fontWeight: 600, fontSize: "0.95rem" }}>
                           {filterAdminId
                             ? "Belum ada jamaah yang ditugaskan kepada Admin ini."
@@ -4848,7 +5320,7 @@ const AdminPendaftaran = () => {
                           fontSize: "0.8rem", fontWeight: 600,
                           color: p.registration_source === "admin" ? "#1a6b43" : p.registration_source === "chatbot" ? "#0369a1" : "#374151",
                         }}>
-                          {p.registered_by_label ?? "👤 Customer"}
+                          {p.registered_by_label ?? "Customer"}
                         </span>
                       </td>
                       <td>
@@ -4868,7 +5340,10 @@ const AdminPendaftaran = () => {
                             }}
                             title={p.catatan_verifikasi_manager}
                           >
-                            ⚠️ {p.catatan_verifikasi_manager}
+                            <span style={{ display: "inline-flex", alignItems: "flex-start", gap: "0.25rem" }}>
+                              <LuTriangleAlert size={12} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 2 }} />
+                              <span>{p.catatan_verifikasi_manager}</span>
+                            </span>
                           </div>
                         )}
                       </td>
@@ -4976,7 +5451,7 @@ const Toast = ({ msg, type }: { msg: string; type: "success" | "error" }) => (
       animation: "fadeInUp 0.3s ease",
     }}
   >
-    {type === "success" ? "✅" : "❌"} {msg}
+    {type === "success" ? <LuCircleCheck size={16} strokeWidth={2.2} /> : <LuCircleX size={16} strokeWidth={2.2} />} {msg}
   </div>
 );
 
@@ -5202,7 +5677,7 @@ const PICDetailModal = ({
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      const msg = res.data?.message || "✓ Data jamaah berhasil diperbarui.";
+      const msg = res.data?.message || "Data jamaah berhasil diperbarui.";
       showToast("success", msg);
       setEditJamaahSuccess(msg);
       setIsEditingJamaah(false);
@@ -5227,7 +5702,9 @@ const PICDetailModal = ({
         {/* Header */}
         <div className="modal-header">
           <div>
-            <div className="modal-title">👤 Detail Jamaah Saya</div>
+            <div className="modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <LuUserRound size={18} strokeWidth={2} /> Detail Jamaah Saya
+            </div>
             <div className="modal-subtitle">{p.nomor_pendaftaran}</div>
           </div>
           <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Tutup"><LuX size={16} /></button>
@@ -5249,7 +5726,9 @@ const PICDetailModal = ({
                 <div className="modal-status-item">
                   <div className="modal-status-label">Status</div>
                   {isSelesai ? (
-                    <span style={{ background: "#d1fae5", color: "#065f46", padding: "0.25rem 0.75rem", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700 }}>✔ Umrah Selesai</span>
+                    <span style={{ background: "#d1fae5", color: "#065f46", padding: "0.25rem 0.75rem", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700, display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      <LuCheck size={12} strokeWidth={2.5} /> Umrah Selesai
+                    </span>
                   ) : (
                     <StatusPill value={data.status} />
                   )}
@@ -5286,7 +5765,7 @@ const PICDetailModal = ({
                       marginBottom: "0.5rem",
                     }}
                   >
-                    <span>⚠️</span>
+                    <LuTriangleAlert size={16} strokeWidth={2} />
                     <span>Pendaftaran Telah Dibatalkan</span>
                   </div>
                   <div style={{ fontSize: "0.85rem", color: "#7f1d1d", marginBottom: "0.4rem" }}>
@@ -5305,7 +5784,9 @@ const PICDetailModal = ({
 
               {/* Info Jamaah */}
               <div className="modal-section-title" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>👤 Informasi Jamaah</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuUserRound size={15} strokeWidth={2} /> Informasi Jamaah
+                </span>
                 {!isEditingJamaah && data.status !== "batal" && (
                   <button
                     type="button"
@@ -5313,22 +5794,24 @@ const PICDetailModal = ({
                     style={{ padding: "0.3rem 0.65rem", fontSize: "0.75rem" }}
                     onClick={handleOpenEditJamaah}
                   >
-                    ✏️ Edit Data Jamaah
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                      <LuPencil size={13} strokeWidth={2} /> Edit Data Jamaah
+                    </span>
                   </button>
                 )}
               </div>
 
               {editJamaahSuccess && !isEditingJamaah && (
-                <div style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#059669", borderRadius: 8, padding: "0.55rem 0.8rem", fontSize: "0.8rem", fontWeight: 600 }}>
-                  ✅ {editJamaahSuccess}
+                <div style={{ background: "#f0fdf4", border: "1px solid #86efac", color: "#059669", borderRadius: 8, padding: "0.55rem 0.8rem", fontSize: "0.8rem", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                  <LuCircleCheck size={14} strokeWidth={2} /> {editJamaahSuccess}
                 </div>
               )}
 
               {isEditingJamaah ? (
                 <form onSubmit={handleSaveEditJamaah} noValidate style={{ display: "flex", flexDirection: "column", gap: "0.75rem", background: "#f8fafc", padding: "0.9rem", borderRadius: 10, border: "1px solid #e2e8f0" }}>
                   {editJamaahError && (
-                    <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", borderRadius: 8, padding: "0.55rem 0.75rem", fontSize: "0.8rem", fontWeight: 600 }}>
-                      ⚠️ {editJamaahError}
+                    <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", borderRadius: 8, padding: "0.55rem 0.75rem", fontSize: "0.8rem", fontWeight: 600, display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuTriangleAlert size={14} strokeWidth={2} /> {editJamaahError}
                     </div>
                   )}
                   <div className="modal-info-grid">
@@ -5481,7 +5964,11 @@ const PICDetailModal = ({
               )}
 
               {/* Info Paket */}
-              <div className="modal-section-title">🕌 Paket</div>
+              <div className="modal-section-title">
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuBuilding2 size={15} strokeWidth={2} /> Paket
+                </span>
+              </div>
               <div className="modal-info-grid">
                 <div className="modal-info-item full">
                   <div className="modal-info-label">Nama Paket</div>
@@ -5500,7 +5987,11 @@ const PICDetailModal = ({
               {/* Riwayat Pembayaran */}
               {payments.length > 0 && (
                 <>
-                  <div className="modal-section-title">💳 Riwayat Pembayaran</div>
+                  <div className="modal-section-title">
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                      <LuCreditCard size={15} strokeWidth={2} /> Riwayat Pembayaran
+                    </span>
+                  </div>
                   {payments.map((pay, i) => (
                     <div key={pay.id || i} style={{ background: "#f8fafc", borderRadius: "10px", marginBottom: "0.5rem", border: "1px solid #e2e8f0", overflow: "hidden" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6rem 0.875rem", fontSize: "0.85rem" }}>
@@ -5509,8 +6000,8 @@ const PICDetailModal = ({
                             {payments.length - i === 1 ? "DP" : `Pembayaran ${payments.length - i}`}
                             {pay.tanggal ? ` — ${fmtDate(pay.tanggal)}` : ""}
                           </span>
-                          <span style={{ fontSize: "0.75rem", color: "#15803d", fontWeight: 600 }}>
-                            {pay.metode_pembayaran?.toLowerCase() === "tunai" ? "💵 " : "🏦 "}
+                          <span style={{ fontSize: "0.75rem", color: "#15803d", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                            {pay.metode_pembayaran?.toLowerCase() === "tunai" ? <LuBanknote size={13} strokeWidth={2} /> : <LuLandmark size={13} strokeWidth={2} />}
                             {formatPayMethodLabel(pay.metode_pembayaran, pay.bank_tujuan, pay.metode_label)}
                           </span>
                         </div>
@@ -5528,7 +6019,7 @@ const PICDetailModal = ({
                             rel="noreferrer"
                             style={{ fontSize: "0.78rem", color: "#1a6b43", fontWeight: 600, textDecoration: "none", display: "flex", alignItems: "center", gap: "0.3rem" }}
                           >
-                            🖼️ Lihat Foto Bukti Pembayaran
+                            <LuImage size={13} strokeWidth={2} /> Lihat Foto Bukti Pembayaran
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                           </a>
                         </div>
@@ -5544,7 +6035,11 @@ const PICDetailModal = ({
                 if (reqDocs.length === 0) return null;
                 return (
                   <>
-                    <div className="modal-section-title" style={{ marginTop: "1rem" }}>📄 Dokumen Persyaratan</div>
+                    <div className="modal-section-title" style={{ marginTop: "1rem" }}>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                        <LuFileText size={15} strokeWidth={2} /> Dokumen Persyaratan
+                      </span>
+                    </div>
                     {reqDocs.map((dok, i) => (
                       <div key={dok.id || i} style={{ background: "#f8fafc", borderRadius: "10px", marginBottom: "0.5rem", border: "1px solid #e2e8f0", overflow: "hidden" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6rem 0.875rem", fontSize: "0.85rem" }}>
@@ -5564,7 +6059,7 @@ const PICDetailModal = ({
                               rel="noreferrer"
                               style={{ fontSize: "0.78rem", color: "#1a6b43", fontWeight: 600, textDecoration: "none", display: "flex", alignItems: "center", gap: "0.3rem" }}
                             >
-                              📎 Lihat File Dokumen
+                              <LuPaperclip size={13} strokeWidth={2} /> Lihat File Dokumen
                               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>
                             </a>
                           </div>
@@ -5576,8 +6071,8 @@ const PICDetailModal = ({
               })()}
 
               {isSelesai && (
-                <div style={{ marginTop: "1rem", padding: "0.75rem 1rem", background: "#d1fae5", border: "1px solid #6ee7b7", borderRadius: "10px", fontSize: "0.85rem", color: "#065f46", fontWeight: 600, textAlign: "center" }}>
-                  ✔ Perjalanan umrah jamaah ini telah selesai
+                <div style={{ marginTop: "1rem", padding: "0.75rem 1rem", background: "#d1fae5", border: "1px solid #6ee7b7", borderRadius: "10px", fontSize: "0.85rem", color: "#065f46", fontWeight: 600, textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.4rem" }}>
+                  <LuCircleCheck size={16} strokeWidth={2.2} /> Perjalanan umrah jamaah ini telah selesai
                 </div>
               )}
             </>
@@ -5659,7 +6154,9 @@ const JamaahSayaView = ({
       {/* Header */}
       <div className="my-jamaah-header">
         <div className="my-jamaah-info">
-          <div className="my-jamaah-icon">👤</div>
+          <div className="my-jamaah-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <LuUserRound size={22} strokeWidth={2} />
+          </div>
           <div>
             <div className="my-jamaah-title">Jamaah Saya</div>
             <div className="my-jamaah-sub">
@@ -5710,7 +6207,19 @@ const JamaahSayaView = ({
         {(["aktif", "siap", "selesai"] as const).map((tab) => {
           const count = tab === "aktif" ? aktifList.length : tab === "siap" ? siapList.length : selesaiList.length;
           const isActive = picTab === tab;
-          const label = tab === "aktif" ? "🟢 Aktif" : tab === "siap" ? "🟡 Siap Berangkat" : "✅ Selesai";
+          const label = tab === "aktif" ? (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuCircleCheck size={14} strokeWidth={2.2} color="#16a34a" /> Aktif
+            </span>
+          ) : tab === "siap" ? (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuPlane size={14} strokeWidth={2.2} color="#d97706" /> Siap Berangkat
+            </span>
+          ) : (
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuPartyPopper size={14} strokeWidth={2.2} color="#059669" /> Selesai
+            </span>
+          );
           const activeColor = tab === "selesai" ? "#059669" : tab === "siap" ? "#d97706" : "#1e293b";
           const badgeBg = tab === "selesai" ? "#d1fae5" : tab === "siap" ? "#fef3c7" : "#eff6ff";
           const badgeColor = tab === "selesai" ? "#065f46" : tab === "siap" ? "#92400e" : "#3b82f6";
@@ -5763,8 +6272,8 @@ const JamaahSayaView = ({
         </div>
       ) : displayList.length === 0 ? (
         <div className="my-jamaah-empty">
-          <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>
-            {picTab === "selesai" ? "🎉" : picTab === "siap" ? "🛫" : "👥"}
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "1rem", color: "#94a3b8" }}>
+            {picTab === "selesai" ? <LuPartyPopper size={40} strokeWidth={1.6} /> : picTab === "siap" ? <LuPlane size={40} strokeWidth={1.6} /> : <LuUsers size={40} strokeWidth={1.6} />}
           </div>
           <div style={{ fontWeight: 700, color: "#1e293b", marginBottom: "0.4rem", fontSize: "1rem" }}>
             {picTab === "selesai" ? "Belum Ada Jamaah Selesai" : picTab === "siap" ? "Belum Ada Jamaah Siap Berangkat" : "Belum Ada Jamaah Aktif"}
@@ -5798,8 +6307,8 @@ const JamaahSayaView = ({
                     <div className="my-jamaah-nomor">{p.nomor_pendaftaran}</div>
                   </div>
                   {isSelesai ? (
-                    <span style={{ background: "#d1fae5", color: "#065f46", padding: "0.25rem 0.75rem", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap" }}>
-                      ✔ Selesai
+                    <span style={{ background: "#d1fae5", color: "#065f46", padding: "0.25rem 0.75rem", borderRadius: 999, fontSize: "0.75rem", fontWeight: 700, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      <LuCheck size={12} strokeWidth={2.5} /> Selesai
                     </span>
                   ) : (
                     <StatusPill value={p.status} />

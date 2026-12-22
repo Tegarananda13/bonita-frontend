@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { LuEye } from "react-icons/lu";
+import {
+  LuBuilding2,
+  LuCircleCheck,
+  LuCreditCard,
+  LuEye,
+  LuFileText,
+  LuHourglass,
+  LuPackage,
+  LuPlane,
+  LuShieldCheck,
+  LuTriangleAlert,
+  LuUserRound,
+  LuUsers,
+} from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import { DashboardBarChart, DashboardDoughnutChart } from "./DashboardCharts";
 // Modal detail yang sama dengan halaman Pendaftaran & Verifikasi (juga memuat CSS tombol standar .detail-btn / .verifikasi-btn-periksa)
@@ -54,10 +67,10 @@ interface PaketRow {
 }
 
 const quicklinks = [
-  { to: "/admin/paket", icon: "✨", label: "Paket Umrah" },
-  { to: "/admin/pendaftaran", icon: "👥", label: "Pendaftaran" },
-  { to: "/admin/pembayaran", icon: "💳", label: "Pembayaran" },
-  { to: "/admin/dokumen", icon: "📄", label: "Dokumen" },
+  { to: "/admin/paket", Icon: LuPackage, label: "Paket Umrah" },
+  { to: "/admin/pendaftaran", Icon: LuUsers, label: "Pendaftaran" },
+  { to: "/admin/pembayaran", Icon: LuCreditCard, label: "Pembayaran" },
+  { to: "/admin/dokumen", Icon: LuFileText, label: "Dokumen" },
 ];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -134,13 +147,19 @@ const SectionCard = ({
 );
 
 const EmptyState = ({ text }: { text: string }) => <div className="dash-empty">{text}</div>;
-const ErrorState = ({ text }: { text: string }) => <div className="dash-error">⚠️ {text}</div>;
+const ErrorState = ({ text }: { text: string }) => (
+  <div className="dash-error" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+    <LuTriangleAlert size={16} strokeWidth={2} style={{ flexShrink: 0 }} />
+    <span>{text}</span>
+  </div>
+);
 const LoadingBlock = () => <div className="dash-loading-block" aria-busy="true" />;
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 const AdminDashboard = () => {
-  const { token, role } = useAuth();
+  const { token, role, nama } = useAuth();
+  const displayName = nama?.trim() || "Pengguna";
   const isManager = role === "owner" || role === "manager" || role === "administration_manager";
 
   const [data, setData] = useState<DashboardData | null>(null);
@@ -206,16 +225,16 @@ const AdminDashboard = () => {
 
   // ── KPI ──
   const adminStats = [
-    { icon: "✨", iconClass: "stat-icon-green", label: "Total Paket Tersedia", value: data?.total_paket ?? 0, sub: "paket umrah", to: "/admin/paket" },
-    { icon: "👥", iconClass: "stat-icon-emerald", label: "Total Pendaftaran", value: data?.total_pendaftaran ?? 0, sub: "jamaah terdaftar", to: "/admin/pendaftaran" },
-    { icon: "💳", iconClass: "stat-icon-amber", label: "Pembayaran Pending", value: data?.total_pembayaran_pending ?? 0, sub: "menunggu verifikasi", to: "/admin/pembayaran" },
-    { icon: "📄", iconClass: "stat-icon-rose", label: "Dokumen Pending", value: data?.total_dokumen_pending ?? 0, sub: "menunggu verifikasi", to: "/admin/dokumen" },
+    { Icon: LuPackage, iconClass: "stat-icon-green", label: "Total Paket Tersedia", value: data?.total_paket ?? 0, sub: "paket umrah", to: "/admin/paket" },
+    { Icon: LuUsers, iconClass: "stat-icon-emerald", label: "Total Pendaftaran", value: data?.total_pendaftaran ?? 0, sub: "jamaah terdaftar", to: "/admin/pendaftaran" },
+    { Icon: LuCreditCard, iconClass: "stat-icon-amber", label: "Pembayaran Pending", value: data?.total_pembayaran_pending ?? 0, sub: "menunggu verifikasi", to: "/admin/pembayaran" },
+    { Icon: LuFileText, iconClass: "stat-icon-rose", label: "Dokumen Pending", value: data?.total_dokumen_pending ?? 0, sub: "menunggu verifikasi", to: "/admin/dokumen" },
   ];
   const managerStats = [
-    { icon: "⏳", iconClass: "stat-icon-amber", label: "Menunggu Verifikasi", value: badges?.menunggu_verifikasi ?? 0, sub: "antrean verifikasi Manager", to: "/admin/verifikasi" },
-    { icon: "⚠️", iconClass: "stat-icon-rose", label: "Perlu Perbaikan", value: badges?.perlu_perbaikan ?? 0, sub: "dikembalikan ke Admin", to: "/admin/pendaftaran" },
-    { icon: "✅", iconClass: "stat-icon-emerald", label: "Siap Berangkat", value: badges?.siap_berangkat ?? 0, sub: "disahkan Manager", to: "/admin/pendaftaran" },
-    { icon: "👥", iconClass: "stat-icon-green", label: "Total Pendaftaran", value: data?.total_pendaftaran ?? 0, sub: "seluruh jamaah", to: "/admin/pendaftaran" },
+    { Icon: LuHourglass, iconClass: "stat-icon-amber", label: "Menunggu Verifikasi", value: badges?.menunggu_verifikasi ?? 0, sub: "antrean verifikasi Manager", to: "/admin/verifikasi" },
+    { Icon: LuTriangleAlert, iconClass: "stat-icon-rose", label: "Perlu Perbaikan", value: badges?.perlu_perbaikan ?? 0, sub: "dikembalikan ke Admin", to: "/admin/pendaftaran" },
+    { Icon: LuCircleCheck, iconClass: "stat-icon-emerald", label: "Siap Berangkat", value: badges?.siap_berangkat ?? 0, sub: "disahkan Manager", to: "/admin/pendaftaran" },
+    { Icon: LuUsers, iconClass: "stat-icon-green", label: "Total Pendaftaran", value: data?.total_pendaftaran ?? 0, sub: "seluruh jamaah", to: "/admin/pendaftaran" },
   ];
   const stats = isManager ? managerStats : adminStats;
 
@@ -297,7 +316,15 @@ const AdminDashboard = () => {
       <div className="dashboard-welcome">
         <div className="welcome-text">
           <h2>
-            {greeting}, {isManager ? "Administration Manager 🛡️" : "Admin"}!
+            {greeting},{" "}
+            {isManager ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                {displayName} <LuShieldCheck size={20} strokeWidth={2} style={{ color: "#e8c97e" }} />
+              </span>
+            ) : (
+              displayName
+            )}
+            !
           </h2>
           <p>
             {isManager
@@ -305,7 +332,9 @@ const AdminDashboard = () => {
               : "Berikut ringkasan aktivitas hari ini di Bonita Umrah."}
           </p>
         </div>
-        <div className="welcome-icon">🕌</div>
+        <div className="welcome-icon">
+          <LuBuilding2 size={30} strokeWidth={1.75} aria-hidden="true" />
+        </div>
       </div>
 
       {!loading && !data && <ErrorState text="Gagal memuat data dashboard. Pastikan backend berjalan." />}
@@ -330,7 +359,9 @@ const AdminDashboard = () => {
           <div className="dashboard-stats">
             {stats.map((s) => (
               <Link to={s.to} className="stat-card" key={s.label} style={{ textDecoration: "none" }}>
-                <div className={`stat-card-icon ${s.iconClass}`}>{s.icon}</div>
+                <div className={`stat-card-icon ${s.iconClass}`}>
+                  <s.Icon size={20} strokeWidth={2} aria-hidden="true" />
+                </div>
                 <div className="stat-card-body">
                   <div className="stat-card-label">{s.label}</div>
                   <div className="stat-card-value">{s.value}</div>
@@ -365,7 +396,9 @@ const AdminDashboard = () => {
               ) : (
                 <div className="dash-todo-list">
                   <div className={`dash-todo ${pembayaranPending > 0 ? "has-items" : ""}`}>
-                    <div className="dash-todo-icon">💳</div>
+                    <div className="dash-todo-icon">
+                      <LuCreditCard size={18} strokeWidth={2} aria-hidden="true" />
+                    </div>
                     <div className="dash-todo-body">
                       <div className="dash-todo-count">{pembayaranPending}</div>
                       <div className="dash-todo-label">Bukti pembayaran menunggu verifikasi</div>
@@ -375,7 +408,9 @@ const AdminDashboard = () => {
                     </Link>
                   </div>
                   <div className={`dash-todo ${dokumenPending > 0 ? "has-items" : ""}`}>
-                    <div className="dash-todo-icon">📄</div>
+                    <div className="dash-todo-icon">
+                      <LuFileText size={18} strokeWidth={2} aria-hidden="true" />
+                    </div>
                     <div className="dash-todo-body">
                       <div className="dash-todo-count">{dokumenPending}</div>
                       <div className="dash-todo-label">Dokumen jamaah menunggu verifikasi</div>
@@ -385,7 +420,10 @@ const AdminDashboard = () => {
                     </Link>
                   </div>
                   {pembayaranPending === 0 && dokumenPending === 0 && (
-                    <div className="dash-allclear">✅ Semua pemeriksaan sudah selesai.</div>
+                    <div className="dash-allclear" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.45rem" }}>
+                      <LuCircleCheck size={15} strokeWidth={2.2} aria-hidden="true" />
+                      <span>Semua pemeriksaan sudah selesai.</span>
+                    </div>
                   )}
                 </div>
               )}
@@ -456,7 +494,7 @@ const AdminDashboard = () => {
             ) : queue === null ? (
               <ErrorState text="Gagal memuat antrean verifikasi." />
             ) : queue.length === 0 ? (
-              <EmptyState text="Tidak ada pendaftaran yang menunggu verifikasi. 🎉" />
+              <EmptyState text="Tidak ada pendaftaran yang menunggu verifikasi." />
             ) : (
               <>
                 <div className="dash-table-wrap">
@@ -562,7 +600,10 @@ const AdminDashboard = () => {
                       <li key={p.ID}>
                         <div className="dash-schedule-top">
                           <span className="dash-strong">{p.NamaPaket}</span>
-                          <span className="dash-schedule-date">🛫 {fmtDate(p.TanggalBerangkat)}</span>
+                          <span className="dash-schedule-date" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                            <LuPlane size={13} strokeWidth={2} aria-hidden="true" />
+                            {fmtDate(p.TanggalBerangkat)}
+                          </span>
                         </div>
                         <div className="dash-quota">
                           <div className="dash-quota-bar"><div style={{ width: `${pct}%` }} /></div>
@@ -586,7 +627,10 @@ const AdminDashboard = () => {
             ) : (
               <div className="dash-grid-2 dash-activity">
                 <div>
-                  <div className="dash-subhead">✅ Disahkan terbaru</div>
+                  <div className="dash-subhead" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuCircleCheck size={14} strokeWidth={2.2} style={{ color: "#059669" }} aria-hidden="true" />
+                    <span>Disahkan terbaru</span>
+                  </div>
                   {recentApproved.length === 0 ? (
                     <EmptyState text="Belum ada pengesahan." />
                   ) : (
@@ -604,7 +648,10 @@ const AdminDashboard = () => {
                   )}
                 </div>
                 <div>
-                  <div className="dash-subhead">⚠️ Menunggu perbaikan Admin</div>
+                  <div className="dash-subhead" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuTriangleAlert size={14} strokeWidth={2.2} style={{ color: "#d97706" }} aria-hidden="true" />
+                    <span>Menunggu perbaikan Admin</span>
+                  </div>
                   {(perbaikan ?? []).length === 0 ? (
                     <EmptyState text="Tidak ada permintaan perbaikan." />
                   ) : (
@@ -633,19 +680,25 @@ const AdminDashboard = () => {
         <div className="dashboard-quicklinks">
           {isManager && (
             <Link to="/admin/verifikasi" className="quicklink-card">
-              <div className="quicklink-icon">🛡️</div>
+              <div className="quicklink-icon">
+                <LuShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
+              </div>
               Verifikasi Pendaftaran
             </Link>
           )}
           {quicklinks.map((q) => (
             <Link to={q.to} className="quicklink-card" key={q.to}>
-              <div className="quicklink-icon">{q.icon}</div>
+              <div className="quicklink-icon">
+                <q.Icon size={18} strokeWidth={2} aria-hidden="true" />
+              </div>
               {q.label}
             </Link>
           ))}
           {isManager && (
             <Link to="/admin/manajemen-admin" className="quicklink-card">
-              <div className="quicklink-icon">👤</div>
+              <div className="quicklink-icon">
+                <LuUserRound size={18} strokeWidth={2} aria-hidden="true" />
+              </div>
               Manajemen Admin
             </Link>
           )}

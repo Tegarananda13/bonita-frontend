@@ -1,939 +1,262 @@
 /* =============================================
-   Halaman Pendaftaran User
+   Halaman Pendaftaran Umrah - Modern Bonita Design
    ============================================= */
 
 .daftar-page {
   min-height: 100vh;
-  background: #f1f5f9;
-  padding: 2rem 1rem;
+  background: #f8fafc;
+  padding-bottom: 5rem;
   font-family: var(--font-family);
+  color: #1e293b;
 }
 
-.daftar-container {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-/* ── Page Header ── */
-.daftar-page-header {
+/* ── Hero Section (Matching Public Identity) ── */
+.daftar-hero {
+  background: linear-gradient(135deg, #0a2e1c 0%, #155734 60%, #1a6b43 100%);
+  color: #ffffff;
+  padding: 4.5rem 1.5rem 2.5rem;
   text-align: center;
-  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
 }
 
-.daftar-page-header h1 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
+.daftar-hero::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -20%;
+  width: 140%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(232, 201, 126, 0.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.daftar-hero-container {
+  max-width: 860px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.daftar-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e8c97e;
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.25rem;
+}
+
+.daftar-hero-badge span {
+  width: 6px;
+  height: 6px;
+  background: #34d399;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #34d399;
+}
+
+.daftar-hero-badge.success-badge {
+  color: #6ee7b7;
+  border-color: rgba(110, 231, 183, 0.4);
+}
+
+.daftar-hero-badge.success-badge span {
+  width: auto;
+  height: auto;
+  background: none;
+  font-size: 0.85rem;
   font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.03em;
-  margin-bottom: 0.4rem;
+  box-shadow: none;
 }
 
-.daftar-page-header p {
-  font-size: 0.9rem;
-  color: #64748b;
+.daftar-hero h1 {
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 0.85rem;
 }
 
-/* ── Steps indicator ── */
+.daftar-hero h1 span {
+  background: linear-gradient(135deg, #e8c97e, #c9a84c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.daftar-hero p {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 580px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ── Container Layout ── */
+.daftar-container {
+  max-width: 1200px;
+  margin: 2rem auto 0;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.daftar-container.narrow {
+  max-width: 820px;
+}
+
+/* ── Stepper Bar (Proportional & Modern) ── */
+.daftar-steps-wrapper {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.25rem 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+
 .daftar-steps {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  justify-content: center;
-  margin-bottom: 2rem;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .daftar-step {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #94a3b8;
-}
-
-.daftar-step.active { color: #1a6b43; }
-.daftar-step.done   { color: #0f5132; }
-.daftar-step.done.active {
-  color: #0f5132;
+  gap: 0.85rem;
+  flex: 1;
+  min-width: 0;
 }
 
 .step-num {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  background: #e2e8f0;
+  font-size: 0.875rem;
+  font-weight: 800;
+  background: #f1f5f9;
   color: #94a3b8;
+  border: 2px solid #e2e8f0;
   flex-shrink: 0;
-  transition: all 0.2s;
+  transition: all 0.25s ease;
 }
 
-.daftar-step.active .step-num { background: #1a6b43; color: #fff; }
-.daftar-step.done .step-num   { background: #0f5132; color: #fff; }
-.daftar-step.done.active .step-num {
+.step-text-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.step-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.step-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Active Step */
+.daftar-step.active .step-num {
+  background: linear-gradient(135deg, #1a6b43, #0f5132);
+  color: #ffffff;
+  border-color: #1a6b43;
+  box-shadow: 0 0 0 4px rgba(26, 107, 67, 0.15);
+}
+
+.daftar-step.active .step-title {
+  color: #1a6b43;
+}
+
+/* Done Step */
+.daftar-step.done .step-num {
   background: #0f5132;
-  color: #fff;
-  box-shadow: 0 0 0 3px rgba(15, 81, 50, 0.2);
+  color: #ffffff;
+  border-color: #0f5132;
 }
 
+.daftar-step.done .step-title {
+  color: #0f5132;
+}
+
+.daftar-step.done.active .step-num {
+  box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.2);
+}
+
+/* Step Dividers */
 .step-divider {
   flex: 1;
-  max-width: 60px;
-  height: 2px;
+  max-width: 120px;
+  height: 3px;
   background: #e2e8f0;
-  border-radius: 2px;
-}
-
-.step-divider.done { background: #0f5132; }
-.step-divider.active { background: #1a6b43; }
-
-/* ── Card ── */
-.daftar-card {
-  background: #fff;
-  border-radius: 20px;
-  border: 1px solid #e8edf5;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
-  overflow: hidden;
-}
-
-.daftar-card-header {
-  padding: 1.5rem 2rem 1.25rem;
-  border-bottom: 1px solid #f1f5f9;
-  background: linear-gradient(135deg, #f8fafc 0%, #fff 100%);
-}
-
-.daftar-card-title {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #0f172a;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.daftar-card-sub {
-  font-size: 0.8rem;
-  color: #64748b;
-  margin-top: 0.2rem;
-}
-
-.daftar-card-body {
-  padding: 1.75rem 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-/* ── Paket selector ── */
-.paket-selector-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  max-height: 380px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-
-.paket-selector-card {
-  border: 2px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 1rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  background: #fff;
-  position: relative;
-}
-
-.paket-selector-card:hover {
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-  transform: translateY(-1px);
-}
-
-.paket-selector-card.selected {
-  border-color: #1a6b43;
-  background: #f0fdf4;
-  box-shadow: 0 0 0 3px rgba(26,107,67,0.12);
-}
-
-.paket-selector-radio {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid #e2e8f0;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s;
-}
-
-.paket-selector-card.selected .paket-selector-radio {
-  border-color: #1a6b43;
-  background: #1a6b43;
-}
-
-.paket-selector-check {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-.paket-selector-card.selected .paket-selector-check { opacity: 1; }
-
-.paket-selector-img {
-  width: 100%;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 0.6rem;
-  background: #f1f5f9;
-}
-
-.paket-selector-img-placeholder {
-  width: 100%;
-  height: 80px;
-  background: #f1f5f9;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  margin-bottom: 0.6rem;
-}
-
-.paket-selector-nama {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 0.3rem;
-  line-height: 1.3;
-}
-
-.paket-selector-info {
-  font-size: 0.72rem;
-  color: #64748b;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.paket-selector-harga {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #1a6b43;
-  margin-top: 0.3rem;
-}
-
-.paket-selector-kuota {
-  font-size: 0.7rem;
-  padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  font-weight: 700;
-  display: inline-block;
-  margin-top: 0.3rem;
+  position: relative;
+  overflow: hidden;
+  margin: 0 0.5rem;
 }
 
-.kuota-ok   { background: #ecfdf5; color: #059669; }
-.kuota-low  { background: #fffbeb; color: #d97706; }
-.kuota-full { background: #fef2f2; color: #dc2626; }
+.step-divider-fill {
+  width: 0%;
+  height: 100%;
+  background: #0f5132;
+  transition: width 0.3s ease;
+}
 
-/* ── Form fields ── */
-.daftar-form-grid {
+.step-divider.done {
+  background: #0f5132;
+}
+
+/* ── 2-Column Responsive Layout ── */
+.daftar-layout-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  align-items: start;
 }
 
-.daftar-form-field {
+.daftar-main-col {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 1.5rem;
 }
 
-.daftar-form-field.full { grid-column: 1 / -1; }
-
-.daftar-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #374151;
-  letter-spacing: 0.01em;
+.daftar-side-col {
+  min-width: 0;
 }
 
-.daftar-input,
-.daftar-textarea {
-  padding: 0.75rem 0.875rem;
-  background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 11px;
-  font-size: 0.875rem;
-  font-family: var(--font-family);
-  color: #1e293b;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-  width: 100%;
-}
-
-.daftar-input:focus,
-.daftar-textarea:focus {
-  border-color: #1a6b43;
-  box-shadow: 0 0 0 3px rgba(26,107,67,0.1);
-  background: #fff;
-}
-
-.daftar-input::placeholder,
-.daftar-textarea::placeholder { color: #cbd5e1; }
-
-.daftar-textarea {
-  resize: vertical;
-  min-height: 80px;
-  line-height: 1.6;
-}
-
-/* ── Error ── */
-.daftar-error {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  font-size: 0.85rem;
-  color: #dc2626;
-}
-
-/* ── Card footer (actions) ── */
-.daftar-card-footer {
-  padding: 1.25rem 2rem;
-  border-top: 1px solid #f1f5f9;
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.btn-back {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 1.25rem;
-  background: #f1f5f9;
-  color: #475569;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-family: var(--font-family);
-  cursor: pointer;
-  transition: background 0.15s;
-  text-decoration: none;
-}
-
-.btn-back:hover { background: #e2e8f0; }
-
-.btn-next,
-.btn-submit {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #1a6b43, #0f5132);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  font-family: var(--font-family);
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 3px 10px rgba(15,81,50,0.3);
-}
-
-.btn-next:hover:not(:disabled),
-.btn-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(201,168,76,0.4);
-  background: linear-gradient(135deg, #c9a84c, #a07c2e);
-}
-
-.btn-next:disabled,
-.btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
-
-/* Mini spinner */
-.mini-spinner {
-  width: 15px;
-  height: 15px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── Review card ── */
-.review-section {
+.daftar-sticky-box {
+  position: sticky;
+  top: 5.5rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-.review-paket-card {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-  background: #f0fdf4;
-  border: 1.5px solid #a7f3d0;
-  border-radius: 14px;
-  padding: 1rem;
-}
-
-.review-paket-img {
-  width: 80px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 8px;
-  flex-shrink: 0;
-  background: #f1f5f9;
-}
-
-.review-paket-info h4 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 0.3rem;
-}
-
-.review-paket-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: #64748b;
-}
-
-.review-paket-detail-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.review-data-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.review-data-item {
-  background: #f8fafc;
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-}
-
-.review-data-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.25rem;
-}
-
-.review-data-value {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.review-disclaimer {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 10px;
-  padding: 0.875rem 1rem;
-  font-size: 0.82rem;
-  color: #92400e;
-  display: flex;
-  gap: 0.6rem;
-}
-
-/* ── Review perlengkapan per jamaah ── */
-.review-perlengkapan {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.6rem;
-  padding: 0.6rem 0.875rem;
-  background: #f8fafc;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  font-size: 0.82rem;
-}
-
-.review-perlengkapan.active {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-}
-
-.review-perlengkapan-icon {
-  font-size: 1.1rem;
-  flex-shrink: 0;
-  color: #94a3b8;
-}
-
-.review-perlengkapan.active .review-perlengkapan-icon {
-  color: #1a6b43;
-}
-
-.review-perlengkapan-text {
-  font-size: 0.82rem;
-  color: #475569;
-}
-
-.review-perlengkapan.active .review-perlengkapan-text {
-  color: #0f5132;
-}
-
-/* ── Success Screen ── */
-.daftar-success {
-  text-align: center;
-  padding: 3rem 2rem;
-}
-
-.success-icon-wrap {
-  width: 80px;
-  height: 80px;
-  background: linear-gradient(135deg, #059669, #10b981);
-  border-radius: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  margin: 0 auto 1.5rem;
-  box-shadow: 0 8px 24px rgba(5,150,105,0.3);
-  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0.5); }
-  to   { opacity: 1; transform: scale(1); }
-}
-
-.daftar-success h2 {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.4rem;
-}
-
-.daftar-success p {
-  font-size: 0.875rem;
-  color: #64748b;
-  margin-bottom: 1.5rem;
-  line-height: 1.6;
-}
-
-.nomor-pendaftaran-box {
-  background: #f0fdf4;
-  border: 2px dashed #a7f3d0;
-  border-radius: 14px;
-  padding: 1.25rem;
-  margin-bottom: 1.75rem;
-}
-
-.nomor-pendaftaran-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #1a6b43;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 0.5rem;
-}
-
-.nomor-pendaftaran-value {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #0f5132;
-  letter-spacing: 0.04em;
-  font-family: "JetBrains Mono", "Fira Code", monospace;
-}
-
-.nomor-pendaftaran-copy {
-  font-size: 0.78rem;
-  color: #64748b;
-  margin-top: 0.5rem;
-}
-
-.daftar-success-actions {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn-primary {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #1a6b43, #0f5132);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  font-family: var(--font-family);
-  cursor: pointer;
-  box-shadow: 0 3px 10px rgba(15,81,50,0.3);
-  text-decoration: none;
-  transition: all 0.2s;
-}
-
-.btn-primary:hover { transform: translateY(-1px); }
-
-.btn-ghost {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.75rem 1.5rem;
-  background: transparent;
-  color: #475569;
-  border: none;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-family: var(--font-family);
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.15s;
-}
-
-.btn-ghost:hover { background: #f1f5f9; }
-
-/* ── Responsive ── */
-@media (max-width: 600px) {
-  .daftar-card-body    { padding: 1.25rem 1.25rem; }
-  .daftar-card-header  { padding: 1.25rem 1.25rem; }
-  .daftar-card-footer  { padding: 1rem 1.25rem; flex-wrap: wrap; }
-  .paket-selector-grid { grid-template-columns: 1fr; }
-  .daftar-form-grid    { grid-template-columns: 1fr; }
-  .review-data-grid    { grid-template-columns: 1fr; }
-}
-
-/* =============================================
-   Multi-Jamaah Components
-   ============================================= */
-
-/* ── Jamaah Card ── */
-.jamaah-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  margin-bottom: 1.25rem;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.2s;
-}
-.jamaah-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.jamaah-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem 1.5rem;
-  background: linear-gradient(135deg, #1a6b43 0%, #0f5132 100%);
-  color: white;
-}
-
-.jamaah-card-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.jamaah-number {
-  width: 28px;
-  height: 28px;
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
-.jamaah-utama-badge {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.jamaah-remove-btn {
-  background: rgba(239, 68, 68, 0.18);
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: 8px;
-  color: #fff;
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.3rem 0.75rem;
-  transition: all 0.15s;
-}
-.jamaah-remove-btn:hover {
-  background: rgba(239, 68, 68, 0.38);
-  border-color: rgba(239, 68, 68, 0.6);
-}
-
-.jamaah-card .daftar-form-grid {
-  padding: 1.25rem 1.5rem;
-}
-
-/* ── Tombol Tambah Jamaah ── */
-.btn-tambah-jamaah {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  padding: 0.85rem 1.5rem;
-  background: #ffffff;
-  border: 2px dashed #86efac;
-  border-radius: 12px;
-  color: #1a6b43;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  margin-bottom: 1.25rem;
-}
-.btn-tambah-jamaah:hover {
-  background: #f0fdf4;
-  border-color: #1a6b43;
-  border-style: solid;
-}
-.btn-tambah-icon {
-  width: 22px;
-  height: 22px;
-  background: #1a6b43;
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-/* ── Ringkasan Tagihan ── */
-.ringkasan-tagihan {
-  background: linear-gradient(135deg, #0f172a 0%, #0f291e 100%);
-  border-radius: 16px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  color: white;
-}
-
-.ringkasan-title {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #86efac;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 1rem;
-}
-
-.ringkasan-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.88rem;
-  padding: 0.3rem 0;
-  color: #cbd5e1;
-}
-
-.ringkasan-val {
-  font-weight: 600;
-  color: #e2e8f0;
-}
-
-.ringkasan-count {
-  background: #1a6b43;
-  color: white;
-  border-radius: 999px;
-  padding: 0.1rem 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.ringkasan-divider {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  margin: 0.75rem 0;
-}
-
-.ringkasan-total {
-  font-size: 0.95rem;
-  padding: 0.4rem 0;
-}
-
-.ringkasan-total-val {
-  font-size: 1.2rem !important;
-  font-weight: 800 !important;
-  color: #86efac !important;
-}
-
-.ringkasan-dp {
-  font-size: 0.82rem;
-  color: #94a3b8;
-}
-
-.ringkasan-dp .ringkasan-val {
-  color: #86efac;
-}
-
-/* ── Nav row di Step 2 ── */
-.daftar-nav-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.5rem;
-  margin-bottom: 2rem;
-}
-
-/* ── Hasil Pendaftaran ── */
-.jamaah-hasil-list {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.jamaah-hasil-title {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #475569;
-  margin-bottom: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.jamaah-hasil-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #e2e8f0;
-  gap: 1rem;
-}
-.jamaah-hasil-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.jamaah-hasil-nama {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #334155;
-}
-
-.jamaah-hasil-nomor {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #1a6b43;
-  background: #f0fdf4;
-  border-radius: 6px;
-  padding: 0.2rem 0.6rem;
-  font-family: monospace;
-}
-
-/* ── Perlengkapan Tambahan per Jamaah ── */
-.jamaah-perlengkapan {
-  padding: 1rem 1.5rem 1.25rem;
-  border-top: 1px solid #f1f5f9;
-}
-
-.jamaah-perlengkapan-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  cursor: pointer;
-  padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
-  transition: all 0.2s;
-  user-select: none;
-}
-
-.jamaah-perlengkapan-checkbox:hover {
-  border-color: #2d9e6b;
-  background: #f0fdf4;
-}
-
-.jamaah-perlengkapan-checkbox.checked {
-  border-color: #1a6b43;
-  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-  box-shadow: 0 0 0 3px rgba(26, 107, 67, 0.15);
-}
-
-.jamaah-perlengkapan-checkbox input[type="checkbox"] {
-  display: none;
-}
-
-.jamaah-perlengkapan-checkmark {
-  font-size: 1.3rem;
-  line-height: 1;
-  flex-shrink: 0;
-  color: #94a3b8;
-}
-
-.jamaah-perlengkapan-checkbox.checked .jamaah-perlengkapan-checkmark {
-  color: #1a6b43;
-}
-
-.jamaah-perlengkapan-text {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: #334155;
-}
-
-.jamaah-perlengkapan-checkbox.checked .jamaah-perlengkapan-text {
-  color: #0f5132;
-}
-
-.jamaah-perlengkapan-detail {
-  font-size: 0.78rem;
-  color: #64748b;
-  margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: #f0fdf4;
-  border: 1px solid #dcfce7;
-  border-radius: 8px;
-  line-height: 1.6;
-}
-
-/* ── Selected Package Banner in Step 2 ── */
+/* ── Selected Package Banner ── */
 .daftar-selected-paket-banner {
   display: flex;
   align-items: center;
@@ -941,9 +264,8 @@
   gap: 1.25rem;
   background: #ffffff;
   border: 1.5px solid #d1fae5;
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 1.25rem 1.5rem;
-  margin-bottom: 1.5rem;
   box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
   transition: all 0.2s ease;
 }
@@ -962,30 +284,30 @@
 }
 
 .daftar-selected-paket-img {
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
   object-fit: cover;
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .daftar-selected-paket-placeholder {
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
   background: #f1f5f9;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2rem;
+  font-size: 2.2rem;
   flex-shrink: 0;
 }
 
 .daftar-selected-paket-info {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
   min-width: 0;
 }
 
@@ -1005,10 +327,11 @@
 }
 
 .daftar-selected-paket-title {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 800;
   color: #0f172a;
   margin: 0;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1024,7 +347,7 @@
 }
 
 .daftar-selected-paket-harga {
-  font-weight: 700;
+  font-weight: 800;
   color: #1a6b43;
 }
 
@@ -1033,6 +356,18 @@
   font-weight: 500;
   color: #64748b;
 }
+
+.paket-selector-kuota {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.kuota-ok   { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.kuota-low  { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.kuota-full { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
 
 .daftar-change-paket-btn {
   display: inline-flex;
@@ -1043,7 +378,7 @@
   border: 1.5px solid #e2e8f0;
   color: #334155;
   border-radius: 10px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -1058,14 +393,1202 @@
   transform: translateY(-1px);
 }
 
-@media (max-width: 640px) {
+/* ── Error Banner ── */
+.daftar-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  border-radius: 14px;
+  padding: 0.9rem 1.25rem;
+  font-size: 0.875rem;
+  color: #dc2626;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08);
+}
+
+/* ── Jamaah Card ── */
+.jamaah-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.jamaah-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
+}
+
+.jamaah-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.75rem;
+  background: linear-gradient(135deg, #134e32 0%, #1a6b43 100%);
+  color: #ffffff;
+}
+
+.jamaah-card-title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.jamaah-number {
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.jamaah-number.sm {
+  width: 26px;
+  height: 26px;
+  font-size: 0.8rem;
+  background: #1a6b43;
+  color: #fff;
+  border: none;
+}
+
+.jamaah-header-text {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.jamaah-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 0.15rem;
+}
+
+.jamaah-utama-badge {
+  background: rgba(232, 201, 126, 0.25);
+  border: 1px solid #e8c97e;
+  color: #fef08a;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.jamaah-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(239, 68, 68, 0.18);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: 9px;
+  color: #fee2e2;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  transition: all 0.15s ease;
+}
+
+.jamaah-remove-btn:hover {
+  background: #ef4444;
+  color: #fff;
+  border-color: #ef4444;
+}
+
+.jamaah-card-body {
+  padding: 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ── Grouping & Form Grid ── */
+.daftar-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.daftar-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid #f1f5f9;
+}
+
+.section-icon {
+  font-size: 1.1rem;
+}
+
+.daftar-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.1rem;
+}
+
+.daftar-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.daftar-form-field.full {
+  grid-column: 1 / -1;
+}
+
+.daftar-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+  letter-spacing: 0.01em;
+}
+
+.daftar-label .req {
+  color: #dc2626;
+  margin-left: 0.15rem;
+}
+
+.field-hint {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 0.15rem;
+}
+
+.daftar-input {
+  width: 100%;
+  padding: 0.75rem 0.95rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-family: var(--font-family);
+  color: #1e293b;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.daftar-input:focus {
+  border-color: #1a6b43;
+  box-shadow: 0 0 0 3px rgba(26, 107, 67, 0.12);
+  background: #ffffff;
+}
+
+.daftar-input::placeholder {
+  color: #cbd5e1;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", "SF Mono", monospace !important;
+}
+
+/* ── Perlengkapan Tambahan Checkbox Card ── */
+.jamaah-perlengkapan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.jamaah-perlengkapan-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  cursor: pointer;
+  padding: 1rem 1.25rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.jamaah-perlengkapan-checkbox:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.jamaah-perlengkapan-checkbox.checked {
+  border-color: #1a6b43;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  box-shadow: 0 0 0 3px rgba(26, 107, 67, 0.12);
+}
+
+.jamaah-perlengkapan-checkbox input[type="checkbox"] {
+  display: none;
+}
+
+.jamaah-perlengkapan-checkmark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.jamaah-perlengkapan-checkbox.checked .jamaah-perlengkapan-checkmark {
+  background: #1a6b43;
+  border-color: #1a6b43;
+}
+
+.jamaah-perlengkapan-text-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 1rem;
+}
+
+.jamaah-perlengkapan-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.jamaah-perlengkapan-price {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #1a6b43;
+  white-space: nowrap;
+}
+
+.jamaah-perlengkapan-detail {
+  font-size: 0.82rem;
+  color: #065f46;
+  padding: 0.75rem 1rem;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.detail-icon {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+/* ── Tambah Jamaah Button ── */
+.btn-tambah-jamaah {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: #ffffff;
+  border: 2px dashed #86efac;
+  border-radius: 16px;
+  color: #1a6b43;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+}
+
+.btn-tambah-jamaah:hover:not(:disabled) {
+  background: #f0fdf4;
+  border-color: #1a6b43;
+  border-style: solid;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(26, 107, 67, 0.08);
+}
+
+.btn-tambah-jamaah:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: #cbd5e1;
+  color: #94a3b8;
+}
+
+.btn-tambah-icon {
+  width: 24px;
+  height: 24px;
+  background: #1a6b43;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.btn-tambah-quota {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #059669;
+  margin-left: 0.35rem;
+}
+
+/* ── Ringkasan Biaya (Sidebar Card) ── */
+.ringkasan-tagihan {
+  background: linear-gradient(145deg, #0f172a 0%, #0d2818 100%);
+  border-radius: 20px;
+  padding: 1.75rem;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.15);
+}
+
+.ringkasan-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  margin-bottom: 1.25rem;
+}
+
+.ringkasan-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.ringkasan-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.ringkasan-subtitle {
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+.ringkasan-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ringkasan-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.ringkasan-label {
+  color: #94a3b8;
+}
+
+.ringkasan-val {
+  color: #f1f5f9;
+}
+
+.font-semibold { font-weight: 600; }
+.font-bold     { font-weight: 700; }
+.text-emerald  { color: #6ee7b7 !important; }
+
+.ringkasan-count {
+  background: #1a6b43;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.ringkasan-addon-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(110, 231, 183, 0.35);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin: 0.25rem 0;
+}
+
+.ringkasan-addon-detail {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 0.35rem;
+}
+
+.ringkasan-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 0.5rem 0;
+}
+
+.ringkasan-total {
+  padding: 0.4rem 0;
+}
+
+.total-title {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.total-hint {
+  display: block;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.ringkasan-total-val {
+  font-size: 1.45rem !important;
+  font-weight: 900 !important;
+  color: #6ee7b7 !important;
+  letter-spacing: -0.02em;
+}
+
+.ringkasan-dp-box {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.dp-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.dp-badge {
+  background: #065f46;
+  color: #a7f3d0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dp-amount {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #e8c97e;
+}
+
+.dp-info {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.ringkasan-trust {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  color: #94a3b8;
+}
+
+/* ── Action Buttons ── */
+.daftar-side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.full-width {
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-next,
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.75rem;
+  background: linear-gradient(135deg, #1a6b43, #0f5132);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(15, 81, 50, 0.3);
+  text-decoration: none;
+}
+
+.btn-next:hover:not(:disabled),
+.btn-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(201, 168, 76, 0.4);
+  background: linear-gradient(135deg, #c9a84c, #a07c2e);
+}
+
+.btn-next:disabled,
+.btn-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  background: #ffffff;
+  color: #475569;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-back:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.btn-back:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Nav row for mobile */
+.daftar-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* ── Review Section (Step 3) ── */
+.review-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 1.75rem 2rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+}
+
+.review-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.1rem;
+  border-bottom: 1.5px solid #f1f5f9;
+  margin-bottom: 1.25rem;
+}
+
+.review-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.review-edit-link {
+  background: none;
+  border: none;
+  color: #1a6b43;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  font-family: var(--font-family);
+}
+
+.review-paket-card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+  background: #f0fdf4;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+
+.review-paket-img {
+  width: 90px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.review-paket-img.placeholder {
+  background: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.review-paket-info h4 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.35rem;
+}
+
+.review-paket-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.review-paket-detail-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.review-paket-price {
+  font-weight: 800;
+  color: #1a6b43;
+}
+
+.review-data-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.85rem;
+}
+
+.review-data-item {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+}
+
+.review-data-item.full {
+  grid-column: 1 / -1;
+}
+
+.review-data-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.review-data-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.review-perlengkapan {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.85rem 1.15rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.85rem;
+}
+
+.review-perlengkapan.active {
+  background: #f0fdf4;
+  border-color: #a7f3d0;
+}
+
+.review-perlengkapan-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.review-perlengkapan.active .review-perlengkapan-icon {
+  background: #1a6b43;
+  color: #ffffff;
+}
+
+.review-perlengkapan-text {
+  color: #334155;
+}
+
+.text-muted {
+  color: #94a3b8;
+}
+
+.review-disclaimer {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+}
+
+.disclaimer-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.disclaimer-text {
+  font-size: 0.84rem;
+  color: #92400e;
+  line-height: 1.6;
+}
+
+/* ── Success Screen (Celebratory) ── */
+.daftar-success-card {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.06);
+  padding: 3rem 2.5rem;
+  text-align: center;
+}
+
+.success-icon-wrap {
+  width: 84px;
+  height: 84px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.35);
+  animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.4); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.success-heading {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.success-sub {
+  font-size: 0.95rem;
+  color: #64748b;
+  max-width: 580px;
+  margin: 0 auto 2rem;
+  line-height: 1.6;
+}
+
+.nomor-pendaftaran-box {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 2px dashed #86efac;
+  border-radius: 18px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.nomor-pendaftaran-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1a6b43;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.nomor-pendaftaran-value {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: #0f5132;
+  letter-spacing: 0.05em;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.nomor-pendaftaran-copy {
+  font-size: 0.85rem;
+  color: #475569;
+  margin-top: 0.65rem;
+}
+
+.jamaah-hasil-list {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+
+.jamaah-hasil-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.jamaah-hasil-note {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin: 0.25rem 0 1rem;
+}
+
+.jamaah-hasil-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  margin-bottom: 0.6rem;
+  gap: 1rem;
+}
+
+.jamaah-hasil-item:last-child {
+  margin-bottom: 0;
+}
+
+.jamaah-hasil-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.jamaah-hasil-badge {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}
+
+.jamaah-hasil-nama {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.jamaah-hasil-nomor {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #1a6b43;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 0.35rem 0.85rem;
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: 0.03em;
+}
+
+.daftar-next-step-box {
+  background: #f0fdf4;
+  border: 1.5px solid #a7f3d0;
+  border-radius: 18px;
+  padding: 1.5rem 1.75rem;
+  text-align: left;
+  margin-bottom: 2rem;
+  color: #065f46;
+}
+
+.next-step-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #065f46;
+  margin-bottom: 0.75rem;
+}
+
+.next-step-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  line-height: 1.75;
+  color: #047857;
+}
+
+.next-step-list li {
+  margin-bottom: 0.35rem;
+}
+
+.next-step-list strong {
+  color: #065f46;
+}
+
+.daftar-success-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn-portal-cta {
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  box-shadow: 0 4px 18px rgba(5, 150, 105, 0.35) !important;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.75rem;
+  background: linear-gradient(135deg, #1a6b43, #0f5132);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: var(--font-family);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 12px rgba(15, 81, 50, 0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(15, 81, 50, 0.35);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.5rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  color: #475569;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: var(--font-family);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-ghost:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* ── Loading Spinner ── */
+.daftar-loading-card {
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: #64748b;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.daftar-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3.5px solid rgba(26, 107, 67, 0.2);
+  border-top-color: #1a6b43;
+  border-radius: 50%;
+  animation: daftarSpin 0.7s linear infinite;
+  margin: 0 auto 1.25rem;
+}
+
+.daftar-spinner.sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2.5px;
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  margin: 0;
+  display: inline-block;
+}
+
+@keyframes daftarSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Responsive Media Queries ── */
+@media (max-width: 992px) {
+  .daftar-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .daftar-side-col {
+    order: 2;
+  }
+
+  .daftar-main-col {
+    order: 1;
+  }
+
+  .daftar-sticky-box {
+    position: static;
+  }
+
+  .mobile-only {
+    display: flex;
+  }
+
+  .daftar-side-actions {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .daftar-hero {
+    padding: 3.5rem 1.25rem 3rem;
+  }
+
+  .daftar-steps-wrapper {
+    padding: 1rem 1.25rem;
+  }
+
+  .step-desc {
+    display: none;
+  }
+
+  .step-divider {
+    max-width: 40px;
+    margin: 0 0.25rem;
+  }
+
+  .daftar-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-data-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jamaah-card-header {
+    padding: 1rem 1.25rem;
+  }
+
+  .jamaah-card-body {
+    padding: 1.25rem;
+  }
+
+  .review-card {
+    padding: 1.25rem;
+  }
+
+  .daftar-success-card {
+    padding: 2rem 1.25rem;
+  }
+
   .daftar-selected-paket-banner {
     flex-direction: column;
     align-items: stretch;
     padding: 1rem;
     gap: 1rem;
   }
+
   .daftar-change-paket-btn {
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .step-title {
+    font-size: 0.8rem;
+  }
+
+  .step-num {
+    width: 30px;
+    height: 30px;
+    font-size: 0.78rem;
+  }
+
+  .nomor-pendaftaran-value {
+    font-size: 1.35rem;
+  }
+
+  .jamaah-hasil-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .jamaah-hasil-action {
+    width: 100%;
+  }
+
+  .jamaah-hasil-nomor {
+    display: block;
+    text-align: center;
   }
 }

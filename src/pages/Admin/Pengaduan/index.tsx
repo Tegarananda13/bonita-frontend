@@ -1,5 +1,24 @@
 import { useEffect, useState, useCallback } from "react";
-import { LuEye, LuCheck, LuRefreshCw, LuX } from "react-icons/lu";
+import {
+  LuBuilding2,
+  LuCalendarDays,
+  LuCheck,
+  LuCircleCheck,
+  LuCircleHelp,
+  LuClipboardList,
+  LuClock,
+  LuCreditCard,
+  LuEye,
+  LuFileText,
+  LuHotel,
+  LuInbox,
+  LuMessageSquare,
+  LuPlane,
+  LuRefreshCw,
+  LuSettings,
+  LuUserRound,
+  LuX,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { AdminPagination } from "../../../components/Pagination";
@@ -53,24 +72,38 @@ const fmtDate = (d: string) =>
     hour: "2-digit", minute: "2-digit",
   }) : "-";
 
-const STATUS_CONFIG: Record<string, { label: string; cls: string; icon: string }> = {
-  menunggu:  { label: "Menunggu",  cls: "status-menunggu",  icon: "🕐" },
-  diproses:  { label: "Diproses",  cls: "status-diproses",  icon: "⚙️" },
-  selesai:   { label: "Selesai",   cls: "status-selesai",   icon: "✅" },
+const STATUS_CONFIG: Record<string, { label: string; cls: string; Icon: typeof LuClock }> = {
+  menunggu: { label: "Menunggu", cls: "status-menunggu", Icon: LuClock },
+  diproses: { label: "Diproses", cls: "status-diproses", Icon: LuSettings },
+  selesai: { label: "Selesai", cls: "status-selesai", Icon: LuCircleCheck },
 };
 
-const KATEGORI_ICON: Record<string, string> = {
-  Pembayaran:   "💳",
-  Dokumen:      "📄",
-  Jadwal:       "📅",
-  Hotel:        "🏨",
-  Transportasi: "✈️",
-  Lainnya:      "💬",
+const KategoriIcon = ({ kategori, size = 13 }: { kategori?: string; size?: number }) => {
+  switch (kategori) {
+    case "Pembayaran":
+      return <LuCreditCard size={size} strokeWidth={2} aria-hidden="true" />;
+    case "Dokumen":
+      return <LuFileText size={size} strokeWidth={2} aria-hidden="true" />;
+    case "Jadwal":
+      return <LuCalendarDays size={size} strokeWidth={2} aria-hidden="true" />;
+    case "Hotel":
+      return <LuHotel size={size} strokeWidth={2} aria-hidden="true" />;
+    case "Transportasi":
+      return <LuPlane size={size} strokeWidth={2} aria-hidden="true" />;
+    default:
+      return <LuMessageSquare size={size} strokeWidth={2} aria-hidden="true" />;
+  }
 };
 
 const StatusPill = ({ value }: { value: string }) => {
-  const cfg = STATUS_CONFIG[value?.toLowerCase()] ?? { label: value, cls: "status-default", icon: "❓" };
-  return <span className={`peng-status-pill ${cfg.cls}`}>{cfg.icon} {cfg.label}</span>;
+  const cfg = STATUS_CONFIG[value?.toLowerCase()] ?? { label: value, cls: "status-default", Icon: LuCircleHelp };
+  const IconComp = cfg.Icon;
+  return (
+    <span className={`peng-status-pill ${cfg.cls}`} style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+      <IconComp size={12} strokeWidth={2.2} aria-hidden="true" />
+      <span>{cfg.label}</span>
+    </span>
+  );
 };
 
 // ── Detail Modal ──────────────────────────────────────────────────────────────
@@ -122,13 +155,13 @@ const DetailModal = ({
       setData(prev => prev ? { ...prev, status: newStatus } : prev);
       const emailSent = res.data?.email_sent === true;
       setMsg(emailSent
-        ? "✅ Status berhasil diperbarui. Email notifikasi terkirim ke customer."
-        : "✅ Status berhasil diperbarui."
+        ? "Status berhasil diperbarui. Email notifikasi terkirim ke customer."
+        : "Status berhasil diperbarui."
       );
       onStatusChanged();
       window.dispatchEvent(new CustomEvent("admin-badge-refresh"));
     } catch {
-      setMsg("❌ Gagal mengubah status.");
+      setMsg("Gagal mengubah status.");
     } finally {
       setSaving(false);
     }
@@ -140,7 +173,10 @@ const DetailModal = ({
         {/* Header */}
         <div className="peng-modal-header">
           <div>
-            <div className="peng-modal-title">📋 Detail Pengaduan</div>
+            <div className="peng-modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <LuClipboardList size={17} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+              <span>Detail Pengaduan</span>
+            </div>
             {data && <div className="peng-modal-sub">{data.pendaftaran.nomor_pendaftaran}</div>}
           </div>
           <button className="peng-modal-close" onClick={onClose} aria-label="Tutup"><LuX size={16} /></button>
@@ -162,8 +198,9 @@ const DetailModal = ({
                 </div>
                 <div>
                   <div className="peng-detail-label">Kategori</div>
-                  <span className="peng-kategori-badge">
-                    {KATEGORI_ICON[data.kategori] ?? "💬"} {data.kategori}
+                  <span className="peng-kategori-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <KategoriIcon kategori={data.kategori} size={13} />
+                    <span>{data.kategori}</span>
                   </span>
                 </div>
                 <div>
@@ -173,14 +210,20 @@ const DetailModal = ({
               </div>
 
               {/* Isi Pengaduan */}
-              <div className="peng-section-title">📝 Pengaduan</div>
+              <div className="peng-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuFileText size={14} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Pengaduan</span>
+              </div>
               <div className="peng-isi-box">
                 <div className="peng-detail-label" style={{ marginBottom: "0.4rem" }}>{data.judul}</div>
                 <p className="peng-isi-text">{data.isi}</p>
               </div>
 
               {/* Data Customer */}
-              <div className="peng-section-title">👤 Data Customer</div>
+              <div className="peng-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuUserRound size={14} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Data Customer</span>
+              </div>
               <div className="peng-info-grid">
                 {[
                   { label: "Nama",  val: data.customer.nama },
@@ -196,7 +239,10 @@ const DetailModal = ({
               </div>
 
               {/* Data Pendaftaran */}
-              <div className="peng-section-title">🕌 Data Pendaftaran</div>
+              <div className="peng-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuBuilding2 size={14} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Data Pendaftaran</span>
+              </div>
               <div className="peng-info-grid">
                 {[
                   { label: "Nomor UMR",      val: data.pendaftaran.nomor_pendaftaran },
@@ -214,16 +260,19 @@ const DetailModal = ({
               </div>
 
               {/* Ubah Status */}
-              <div className="peng-section-title">🔄 Ubah Status Pengaduan</div>
+              <div className="peng-section-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <LuRefreshCw size={14} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Ubah Status Pengaduan</span>
+              </div>
               <div className="peng-status-edit">
                 <select
                   className="peng-status-select"
                   value={newStatus}
                   onChange={e => setNewStatus(e.target.value)}
                 >
-                  <option value="menunggu">🕐 Menunggu</option>
-                  <option value="diproses">⚙️ Diproses</option>
-                  <option value="selesai">✅ Selesai</option>
+                  <option value="menunggu">Menunggu</option>
+                  <option value="diproses">Diproses</option>
+                  <option value="selesai">Selesai</option>
                 </select>
                 <button
                   className="peng-save-btn"
@@ -380,7 +429,9 @@ const AdminPengaduan = () => {
           }}
           title="Klik untuk melihat semua pengaduan"
         >
-          <div className="stat-icon-wrap icon-all">💬</div>
+          <div className="stat-icon-wrap icon-all">
+            <LuMessageSquare size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="stat-info">
             <span className="stat-val">{stats.total}</span>
             <span className="stat-lbl">Total Pengaduan Masuk</span>
@@ -395,7 +446,9 @@ const AdminPengaduan = () => {
           }}
           title="Klik untuk filter Pengaduan Menunggu"
         >
-          <div className="stat-icon-wrap icon-menunggu">🕐</div>
+          <div className="stat-icon-wrap icon-menunggu">
+            <LuClock size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="stat-info">
             <span className="stat-val">{stats.menunggu}</span>
             <span className="stat-lbl">Menunggu Respon</span>
@@ -410,7 +463,9 @@ const AdminPengaduan = () => {
           }}
           title="Klik untuk filter Pengaduan Diproses"
         >
-          <div className="stat-icon-wrap icon-diproses">⚙️</div>
+          <div className="stat-icon-wrap icon-diproses">
+            <LuSettings size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="stat-info">
             <span className="stat-val">{stats.diproses}</span>
             <span className="stat-lbl">Sedang Diproses</span>
@@ -425,7 +480,9 @@ const AdminPengaduan = () => {
           }}
           title="Klik untuk filter Pengaduan Selesai"
         >
-          <div className="stat-icon-wrap icon-selesai">✅</div>
+          <div className="stat-icon-wrap icon-selesai">
+            <LuCircleCheck size={20} strokeWidth={2} aria-hidden="true" />
+          </div>
           <div className="stat-info">
             <span className="stat-val">{stats.selesai}</span>
             <span className="stat-lbl">Pengaduan Selesai</span>
@@ -463,7 +520,9 @@ const AdminPengaduan = () => {
           <div className="peng-loading"><div className="peng-spin" /> Memuat data...</div>
         ) : filtered.length === 0 ? (
           <div className="peng-empty">
-            <div className="peng-empty-icon">📭</div>
+            <div className="peng-empty-icon">
+              <LuInbox size={32} strokeWidth={1.75} aria-hidden="true" />
+            </div>
             <div>Tidak ada pengaduan ditemukan.</div>
           </div>
         ) : (
@@ -497,8 +556,9 @@ const AdminPengaduan = () => {
                   </td>
                   <td className="td-paket">{p.paket}</td>
                   <td>
-                    <span className="peng-kategori-chip">
-                      {KATEGORI_ICON[p.kategori] ?? "💬"} {p.kategori}
+                    <span className="peng-kategori-chip" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <KategoriIcon kategori={p.kategori} size={13} />
+                      <span>{p.kategori}</span>
                     </span>
                   </td>
                   <td className="td-judul">{p.judul}</td>

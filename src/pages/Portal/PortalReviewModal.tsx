@@ -1,6 +1,17 @@
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { FiStar, FiCheck, FiUploadCloud } from "react-icons/fi";
+import {
+  LuStar,
+  LuX,
+  LuCheck,
+  LuTriangleAlert,
+  LuSparkles,
+  LuThumbsUp,
+  LuThumbsDown,
+  LuClipboardList,
+  LuCircleCheck,
+} from "react-icons/lu";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
@@ -142,14 +153,16 @@ export const PortalReviewModal = ({
           style={{ background: "linear-gradient(135deg, #0d9488 0%, #0f766e 100%)" }}
         >
           <div className="invoice-modal-header-left">
-            <div className="invoice-modal-badge-icon">⭐</div>
+            <div className="invoice-modal-badge-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <LuStar size={20} strokeWidth={2} />
+            </div>
             <div>
               <div className="invoice-modal-title">Berikan Ulasan Perjalanan Umrah</div>
               <div className="invoice-modal-subtitle">{namaPaket}</div>
             </div>
           </div>
-          <button className="invoice-modal-close" onClick={onClose}>
-            ✕
+          <button className="invoice-modal-close" onClick={onClose} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <LuX size={16} strokeWidth={2.2} />
           </button>
         </div>
 
@@ -171,7 +184,7 @@ export const PortalReviewModal = ({
                   fontSize: "1.75rem",
                 }}
               >
-                ✓
+                <LuCheck size={28} strokeWidth={2.5} />
               </div>
               <h3 style={{ fontSize: "1.15rem", fontWeight: 800, color: "#065f46", marginBottom: "0.5rem" }}>
                 Alhamdulillah! Ulasan Berhasil Dikirim
@@ -192,9 +205,12 @@ export const PortalReviewModal = ({
                     color: "#991b1b",
                     fontSize: "0.82rem",
                     marginBottom: "1rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.45rem",
                   }}
                 >
-                  ⚠️ {error}
+                  <LuTriangleAlert size={15} strokeWidth={2} style={{ flexShrink: 0 }} /> {error}
                 </div>
               )}
 
@@ -227,12 +243,12 @@ export const PortalReviewModal = ({
                     );
                   })}
                 </div>
-                <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.35rem", fontWeight: 600 }}>
-                  {rating === 5 && "🌟 Sangat Memuaskan (5/5)"}
-                  {rating === 4 && "👍 Memuaskan (4/5)"}
-                  {rating === 3 && "👌 Cukup Baik (3/5)"}
-                  {rating === 2 && "👎 Kurang Memuaskan (2/5)"}
-                  {rating === 1 && "⚠️ Sangat Kurang (1/5)"}
+                <div style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "0.35rem", fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", gap: "0.35rem" }}>
+                  {rating === 5 && <><LuSparkles size={14} strokeWidth={2} color="#f59e0b" /> Sangat Memuaskan (5/5)</>}
+                  {rating === 4 && <><LuThumbsUp size={14} strokeWidth={2} color="#16a34a" /> Memuaskan (4/5)</>}
+                  {rating === 3 && <><LuThumbsUp size={14} strokeWidth={2} color="#0284c7" /> Cukup Baik (3/5)</>}
+                  {rating === 2 && <><LuThumbsDown size={14} strokeWidth={2} color="#d97706" /> Kurang Memuaskan (2/5)</>}
+                  {rating === 1 && <><LuTriangleAlert size={14} strokeWidth={2} color="#dc2626" /> Sangat Kurang (1/5)</>}
                 </div>
               </div>
 
@@ -339,7 +355,7 @@ export const PortalReviewModal = ({
                           }}
                           onClick={() => handleRemovePhoto(idx)}
                         >
-                          ✕
+                          <LuX size={12} strokeWidth={2.5} />
                         </button>
                       </div>
                     ))}
@@ -440,7 +456,9 @@ export const PortalMyReviewsModal = ({
             style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}
           >
             <div className="invoice-modal-header-left">
-              <div className="invoice-modal-badge-icon">📋</div>
+              <div className="invoice-modal-badge-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <LuClipboardList size={20} strokeWidth={2} />
+              </div>
               <div>
                 <div className="invoice-modal-title">Ulasan Saya</div>
                 <div className="invoice-modal-subtitle">
@@ -448,8 +466,8 @@ export const PortalMyReviewsModal = ({
                 </div>
               </div>
             </div>
-            <button className="invoice-modal-close" onClick={onClose}>
-              ✕
+            <button className="invoice-modal-close" onClick={onClose} style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <LuX size={16} strokeWidth={2.2} />
             </button>
           </div>
 
@@ -524,9 +542,12 @@ export const PortalMyReviewsModal = ({
                             background: "#dcfce7",
                             color: "#15803d",
                             border: "1px solid #bbf7d0",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem",
                           }}
                         >
-                          ✅ Terpublikasi
+                          <LuCircleCheck size={13} strokeWidth={2.2} /> Terpublikasi
                         </span>
                       </div>
 
@@ -668,7 +689,7 @@ export const PortalMyReviewsModal = ({
             }}
             onClick={() => setLightboxImg(null)}
           >
-            ✕
+            <LuX size={18} strokeWidth={2.2} />
           </button>
           <img
             src={lightboxImg}

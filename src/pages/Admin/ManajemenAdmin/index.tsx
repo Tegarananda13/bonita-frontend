@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { LuEye, LuPencil, LuPlus, LuX, LuCheck } from "react-icons/lu";
+import { LuCheck, LuEye, LuPencil, LuPlus, LuUserRound, LuUsers, LuX } from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import "./ManajemenAdmin.css";
@@ -151,7 +151,7 @@ const ManajemenAdmin = () => {
         authHeader
       );
       setModal(null);
-      showToast("✅ Admin berhasil ditambahkan.");
+      showToast("Admin berhasil ditambahkan.");
       fetchAdmins();
     } catch (err: unknown) {
       setAddError(
@@ -182,7 +182,7 @@ const ManajemenAdmin = () => {
         authHeader
       );
       setModal(null);
-      showToast("✅ Data admin berhasil diperbarui.");
+      showToast("Data admin berhasil diperbarui.");
       fetchAdmins();
     } catch (err: unknown) {
       setEditError(
@@ -207,15 +207,15 @@ const ManajemenAdmin = () => {
         authHeader
       );
       showToast(admin.is_active
-        ? `⚠️ Akun ${admin.nama} telah dinonaktifkan.`
-        : `✅ Akun ${admin.nama} telah diaktifkan kembali.`
+        ? `Akun ${admin.nama} telah dinonaktifkan.`
+        : `Akun ${admin.nama} telah diaktifkan kembali.`
       );
       fetchAdmins();
     } catch (err: unknown) {
       showToast(
         axios.isAxiosError(err)
-          ? `❌ ${err.response?.data?.error ?? "Terjadi kesalahan."}`
-          : "❌ Terjadi kesalahan."
+          ? `${err.response?.data?.error ?? "Terjadi kesalahan."}`
+          : "Terjadi kesalahan."
       );
     } finally {
       setActionLoading(null);
@@ -272,7 +272,9 @@ const ManajemenAdmin = () => {
           </>
         ) : admins.length === 0 ? (
           <div className="table-empty">
-            <div className="table-empty-icon">👤</div>
+            <div className="table-empty-icon">
+              <LuUserRound size={28} strokeWidth={1.8} aria-hidden="true" />
+            </div>
             <p>Belum ada admin terdaftar.</p>
           </div>
         ) : (
@@ -305,8 +307,9 @@ const ManajemenAdmin = () => {
                     <span className="admin-role-pill pill-admin">{admin.role}</span>
                   </td>
                   <td>
-                    <span className="admin-jamaah-badge">
-                      👥 {admin.total_jamaah ?? 0} Jamaah
+                    <span className="admin-jamaah-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuUsers size={13} strokeWidth={2} aria-hidden="true" />
+                      <span>{admin.total_jamaah ?? 0} Jamaah</span>
                     </span>
                   </td>
                   <td>
@@ -531,8 +534,9 @@ const ManajemenAdmin = () => {
                 <div className="ma-detail-item">
                   <div className="ma-detail-label">Jamaah Ditangani</div>
                   <div className="ma-detail-value" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
-                    <span style={{ fontWeight: 700, color: "#166534" }}>
-                      👥 {selectedAdmin.total_jamaah ?? 0} Jamaah
+                    <span style={{ fontWeight: 700, color: "#166534", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuUsers size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>{selectedAdmin.total_jamaah ?? 0} Jamaah</span>
                     </span>
                     <button
                       type="button"

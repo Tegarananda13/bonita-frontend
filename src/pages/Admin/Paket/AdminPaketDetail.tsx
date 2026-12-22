@@ -1,6 +1,20 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  LuBuilding2,
+  LuCalendarDays,
+  LuCheck,
+  LuCircleCheck,
+  LuCircleDot,
+  LuCircleX,
+  LuClock,
+  LuCreditCard,
+  LuPlane,
+  LuStar,
+  LuTriangleAlert,
+  LuUsers,
+} from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import { DetailModal } from "../Pendaftaran";
 import "./AdminPaketDetail.css";
@@ -249,7 +263,7 @@ const AdminPaketDetail = () => {
 
   if (error || !paket) return (
     <div className="apd-error">
-      <span>⚠️</span>
+      <LuTriangleAlert size={26} strokeWidth={2} style={{ color: "#d97706" }} aria-hidden="true" />
       <p>{error || "Paket tidak ditemukan."}</p>
       <button className="apd-back-btn" onClick={() => navigate("/admin/paket")}>
         ← Kembali
@@ -264,7 +278,8 @@ const AdminPaketDetail = () => {
   const getStatusBadge = () => {
     if (isFinished) {
       return {
-        label: "⚫ Selesai",
+        label: "Selesai",
+        Icon: LuCheck,
         bg: "#f1f5f9",
         color: "#475569",
         border: "1px solid #cbd5e1",
@@ -272,14 +287,16 @@ const AdminPaketDetail = () => {
     }
     if (isActive) {
       return {
-        label: "🟢 Aktif",
+        label: "Aktif",
+        Icon: LuCircleCheck,
         bg: "#dcfce7",
         color: "#166534",
         border: "1px solid #bbf7d0",
       };
     }
     return {
-      label: "🔴 Tidak Aktif",
+      label: "Tidak Aktif",
+      Icon: LuCircleX,
       bg: "#fee2e2",
       color: "#991b1b",
       border: "1px solid #fecaca",
@@ -306,8 +323,9 @@ const AdminPaketDetail = () => {
 
         <div className="apd-header-actions">
           {isFinished ? (
-            <span className="apd-badge-finished">
-              ⚫ Paket Selesai
+            <span className="apd-badge-finished" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuCheck size={13} strokeWidth={2.4} aria-hidden="true" />
+              <span>Paket Selesai</span>
             </span>
           ) : (
             <button
@@ -370,7 +388,9 @@ const AdminPaketDetail = () => {
               />
             ) : (
               <div className="apd-foto-placeholder">
-                <span className="apd-foto-placeholder-icon">🕌</span>
+                <span className="apd-foto-placeholder-icon">
+                  <LuBuilding2 size={36} strokeWidth={1.6} aria-hidden="true" />
+                </span>
                 <span className="apd-foto-placeholder-text">Tidak ada foto</span>
               </div>
             )}
@@ -380,9 +400,13 @@ const AdminPaketDetail = () => {
                 background: statusBadge.bg,
                 color: statusBadge.color,
                 border: statusBadge.border,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.3rem",
               }}
             >
-              {statusBadge.label}
+              <statusBadge.Icon size={12} strokeWidth={2.4} aria-hidden="true" />
+              <span>{statusBadge.label}</span>
             </span>
           </div>
 
@@ -403,7 +427,11 @@ const AdminPaketDetail = () => {
                     className="apd-foto-thumb"
                     onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK; }}
                   />
-                  {g.is_utama && <span className="apd-foto-thumb-star" title="Foto Utama">★</span>}
+                  {g.is_utama && (
+                    <span className="apd-foto-thumb-star" title="Foto Utama" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                      <LuStar size={10} fill="currentColor" aria-hidden="true" />
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -419,19 +447,31 @@ const AdminPaketDetail = () => {
 
           <div className="apd-grid">
             <div className="apd-info-item">
-              <div className="apd-info-label">💰 Harga</div>
+              <div className="apd-info-label" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuCreditCard size={13} strokeWidth={2} aria-hidden="true" />
+                <span>Harga</span>
+              </div>
               <div className="apd-info-value highlight">{fmtRupiah(paket.harga)}</div>
             </div>
             <div className="apd-info-item">
-              <div className="apd-info-label">📅 Keberangkatan</div>
+              <div className="apd-info-label" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuCalendarDays size={13} strokeWidth={2} aria-hidden="true" />
+                <span>Keberangkatan</span>
+              </div>
               <div className="apd-info-value">{fmtDate(paket.tanggal_berangkat)}</div>
             </div>
             <div className="apd-info-item">
-              <div className="apd-info-label">⏱️ Durasi</div>
+              <div className="apd-info-label" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuClock size={13} strokeWidth={2} aria-hidden="true" />
+                <span>Durasi</span>
+              </div>
               <div className="apd-info-value">{paket.durasi} hari</div>
             </div>
             <div className="apd-info-item">
-              <div className="apd-info-label">⭐ Fasilitas</div>
+              <div className="apd-info-label" style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                <LuStar size={13} strokeWidth={2} aria-hidden="true" />
+                <span>Fasilitas</span>
+              </div>
               <div className="apd-info-value">{fasilitas.length || paket.jumlah_fasilitas} item</div>
             </div>
           </div>
@@ -464,7 +504,10 @@ const AdminPaketDetail = () => {
           <div className="apd-fasilitas-section">
             <div className="apd-fasilitas-header">
               <div className="apd-fasilitas-title">
-                <span>⭐ Fasilitas Paket</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <LuStar size={15} strokeWidth={2.2} style={{ color: "#d97706" }} aria-hidden="true" />
+                  <span>Fasilitas Paket</span>
+                </span>
               </div>
               <span className="apd-fasilitas-count">
                 {fasilitas.length} Item
@@ -477,7 +520,9 @@ const AdminPaketDetail = () => {
               <div className="apd-fasilitas-grid">
                 {fasilitas.map((f) => (
                   <div key={f.id} className="apd-fasilitas-item">
-                    <span className="apd-fasilitas-check">✓</span>
+                    <span className="apd-fasilitas-check" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+                      <LuCheck size={12} strokeWidth={2.6} aria-hidden="true" />
+                    </span>
                     <span className="apd-fasilitas-name">{f.nama_fasilitas}</span>
                   </div>
                 ))}
@@ -491,11 +536,13 @@ const AdminPaketDetail = () => {
       {statistik && (
         <div className="apd-statistik-grid">
           {[
-            { label: "Total Jamaah", value: statistik.total_jamaah, icon: "👥", cls: "st-total" },
-            { label: "Siap Berangkat", value: statistik.jumlah_siap_berangkat, icon: "✈️", cls: "st-siap-b" },
+            { label: "Total Jamaah", value: statistik.total_jamaah, Icon: LuUsers, cls: "st-total" },
+            { label: "Siap Berangkat", value: statistik.jumlah_siap_berangkat, Icon: LuPlane, cls: "st-siap-b" },
           ].map((s) => (
             <div key={s.label} className={`apd-stat-card ${s.cls}`}>
-              <div className="apd-stat-icon-wrap">{s.icon}</div>
+              <div className="apd-stat-icon-wrap">
+                <s.Icon size={20} strokeWidth={2} aria-hidden="true" />
+              </div>
               <div className="apd-stat-info">
                 <div className="apd-stat-value">{s.value}</div>
                 <div className="apd-stat-label">{s.label}</div>
@@ -508,13 +555,18 @@ const AdminPaketDetail = () => {
       {/* ── Tabel Jamaah ── */}
       <div className="apd-card">
         <div className="apd-section-header">
-          <h3 className="apd-section-title">👥 Daftar Jamaah</h3>
+          <h3 className="apd-section-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            <LuUsers size={17} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+            <span>Daftar Jamaah</span>
+          </h3>
           <span className="apd-count-badge">{jamaah.length} jamaah</span>
         </div>
 
         {jamaah.length === 0 ? (
           <div className="apd-empty">
-            <div className="apd-empty-icon">🕌</div>
+            <div className="apd-empty-icon" style={{ display: "flex", justifyContent: "center", color: "#94a3b8" }}>
+              <LuUsers size={34} strokeWidth={1.6} aria-hidden="true" />
+            </div>
             <p>Belum ada jamaah yang mengambil paket ini.</p>
           </div>
         ) : (
@@ -582,14 +634,17 @@ const AdminPaketDetail = () => {
           onClick={(e) => e.target === e.currentTarget && !toggleLoading && setToggleConfirm(false)}
         >
           <div className="apd-confirm-box">
-            <div className="apd-confirm-icon">{isActive ? "🔴" : "🟢"}</div>
+            <div className="apd-confirm-icon" style={{ display: "flex", justifyContent: "center", color: isActive ? "#dc2626" : "#16a34a" }}>
+              {isActive ? <LuCircleX size={36} strokeWidth={1.8} aria-hidden="true" /> : <LuCircleCheck size={36} strokeWidth={1.8} aria-hidden="true" />}
+            </div>
             <h3>{isActive ? "Nonaktifkan Paket?" : "Aktifkan Paket?"}</h3>
             <p>
               Paket <strong>"{paket.nama_paket}"</strong> akan diubah statusnya menjadi{" "}
               <strong>{isActive ? "Nonaktif" : "Aktif"}</strong>.
               {isActive && (
-                <span className="apd-confirm-warning">
-                  ⚠️ Paket tidak dapat dinonaktifkan jika masih ada jamaah dengan status proses berjalan.
+                <span className="apd-confirm-warning" style={{ display: "inline-flex", alignItems: "flex-start", gap: "0.35rem" }}>
+                  <LuTriangleAlert size={14} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                  <span>Paket tidak dapat dinonaktifkan jika masih ada jamaah dengan status proses berjalan.</span>
                 </span>
               )}
             </p>
@@ -629,13 +684,16 @@ const AdminPaketDetail = () => {
           onClick={(e) => e.target === e.currentTarget && !finishLoading && setFinishConfirm(false)}
         >
           <div className="apd-confirm-box">
-            <div className="apd-confirm-icon">⚫</div>
+            <div className="apd-confirm-icon" style={{ display: "flex", justifyContent: "center", color: "#475569" }}>
+              <LuCircleDot size={36} strokeWidth={1.8} aria-hidden="true" />
+            </div>
             <h3>Selesaikan Paket?</h3>
             <p>
               Seluruh jamaah pada paket <strong>"{paket.nama_paket}"</strong> yang belum selesai
               akan otomatis diubah statusnya menjadi <strong>Selesai</strong>.{" "}
-              <span className="apd-confirm-warning">
-                ⚠️ Perubahan ini tidak dapat dibatalkan.
+              <span className="apd-confirm-warning" style={{ display: "inline-flex", alignItems: "flex-start", gap: "0.35rem" }}>
+                <LuTriangleAlert size={14} strokeWidth={2.2} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                <span>Perubahan ini tidak dapat dibatalkan.</span>
               </span>
             </p>
             {finishError && (

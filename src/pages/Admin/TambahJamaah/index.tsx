@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  LuBuilding2,
+  LuCircleCheck,
+  LuCircleX,
+  LuClipboardList,
+  LuCreditCard,
+  LuInfo,
+  LuLuggage,
+  LuPartyPopper,
+  LuPlus,
+  LuTrash2,
+} from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
 import "./TambahJamaah.css";
 
@@ -80,8 +92,9 @@ const AdminJamaahCard = ({ idx, data, onUpdate, onRemove, disabled }: JamaahCard
         {idx === 0 && <span className="tj-jamaah-badge">Utama</span>}
       </div>
       {idx > 0 && (
-        <button type="button" className="tj-jamaah-remove" onClick={() => onRemove(idx)} disabled={disabled}>
-          🗑 Hapus Jamaah
+        <button type="button" className="tj-jamaah-remove" onClick={() => onRemove(idx)} disabled={disabled} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+          <LuTrash2 size={13} strokeWidth={2} aria-hidden="true" />
+          <span>Hapus Jamaah</span>
         </button>
       )}
     </div>
@@ -207,7 +220,9 @@ const AdminJamaahCard = ({ idx, data, onUpdate, onRemove, disabled }: JamaahCard
       {data.ambil_perlengkapan && (
         <div className="tj-perlengkapan-detail">
           <div className="tj-perlengkapan-detail-header">
-            <span className="tj-perlengkapan-detail-icon">🧳</span>
+            <span className="tj-perlengkapan-detail-icon">
+              <LuLuggage size={16} strokeWidth={2} aria-hidden="true" />
+            </span>
             <span>Rincian Perlengkapan Termasuk:</span>
           </div>
           <div className="tj-perlengkapan-tags">
@@ -363,7 +378,10 @@ const TambahJamaah = () => {
             </svg>
             Kembali ke Pendaftaran
           </button>
-          <h2>Pendaftaran Berhasil 🎉</h2>
+          <h2 style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+            <span>Pendaftaran Berhasil</span>
+            <LuPartyPopper size={22} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+          </h2>
           <p>Seluruh jamaah berhasil didaftarkan dan masuk ke Invoice yang sama.</p>
         </div>
       </div>
@@ -382,7 +400,10 @@ const TambahJamaah = () => {
           </div>
 
           {/* Daftar nomor pendaftaran */}
-          <div className="tj-success-list-title">📋 Daftar Nomor Pendaftaran</div>
+          <div className="tj-success-list-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            <LuClipboardList size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+            <span>Daftar Nomor Pendaftaran</span>
+          </div>
           {result.pendaftaran.map((p, i) => {
             const jForm = jamaahList[i];
             return (
@@ -390,8 +411,9 @@ const TambahJamaah = () => {
                 <div>
                   <div className="tj-success-nama">{p.nama_customer}</div>
                   {jForm?.ambil_perlengkapan && (
-                    <div className="tj-success-perlengkapan-badge">
-                      🧳 Termasuk Perlengkapan Tambahan ({fmtRupiah(HARGA_PERLENGKAPAN)})
+                    <div className="tj-success-perlengkapan-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+                      <LuLuggage size={13} strokeWidth={2} aria-hidden="true" />
+                      <span>Termasuk Perlengkapan Tambahan ({fmtRupiah(HARGA_PERLENGKAPAN)})</span>
                     </div>
                   )}
                 </div>
@@ -405,8 +427,10 @@ const TambahJamaah = () => {
               ← Lihat Daftar Pendaftaran
             </button>
             <button type="button" className="tj-btn-cancel"
-              onClick={() => { setResult(null); setJamaahList([{ ...EMPTY_JAMAAH }]); setPaketId(""); }}>
-              ➕ Daftarkan Jamaah Lagi
+              onClick={() => { setResult(null); setJamaahList([{ ...EMPTY_JAMAAH }]); setPaketId(""); }}
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <LuPlus size={15} strokeWidth={2.2} aria-hidden="true" />
+              <span>Daftarkan Jamaah Lagi</span>
             </button>
           </div>
         </div>
@@ -435,7 +459,10 @@ const TambahJamaah = () => {
           {/* Pilih Paket */}
           <div className="tj-form-card">
             <div className="tj-section">
-              <div className="tj-section-title"><span>🕌</span> Paket Umrah</div>
+              <div className="tj-section-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuBuilding2 size={17} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Paket Umrah</span>
+              </div>
               <div className="tj-field full">
                 <label className="tj-label" htmlFor="tj-paket">Pilih Paket <span className="tj-required">*</span></label>
                 {loadingPaket ? (
@@ -491,13 +518,19 @@ const TambahJamaah = () => {
 
           {/* Tombol tambah jamaah */}
           <button type="button" className="tj-btn-tambah" onClick={addJamaah} disabled={submitting || !paketId}>
-            <span className="tj-tambah-icon">+</span> ➕ Tambah Jamaah
+            <span className="tj-tambah-icon">
+              <LuPlus size={14} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            <span>Tambah Jamaah</span>
           </button>
 
           {/* Ringkasan tagihan */}
           {selectedPaket && (
             <div className="tj-ringkasan">
-              <div className="tj-ringkasan-title">💳 Ringkasan Pendaftaran</div>
+              <div className="tj-ringkasan-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                <LuCreditCard size={17} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Ringkasan Pendaftaran</span>
+              </div>
               <div className="tj-ringkasan-row"><span>Harga / Orang</span><span>{fmtRupiah(selectedPaket.harga)}</span></div>
               <div className="tj-ringkasan-row">
                 <span>Jumlah Jamaah</span>
@@ -506,7 +539,10 @@ const TambahJamaah = () => {
               {jumlahPerlengkapan > 0 && (
                 <>
                   <div className="tj-ringkasan-row">
-                    <span>🧳 Perlengkapan Tambahan</span>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                      <LuLuggage size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>Perlengkapan Tambahan</span>
+                    </span>
                     <span className="tj-ringkasan-count">{jumlahPerlengkapan} jamaah × {fmtRupiah(HARGA_PERLENGKAPAN)}</span>
                   </div>
                   <div className="tj-ringkasan-row">
@@ -529,7 +565,7 @@ const TambahJamaah = () => {
 
           {/* PIC Info */}
           {/* <div className="tj-pic-info">
-            <span className="tj-pic-icon">🔒</span>
+            <span className="tj-pic-icon"><LuLock size={16} /></span>
             <div>
               <div className="tj-pic-title">PIC Otomatis</div>
               <div className="tj-pic-desc">
@@ -540,7 +576,12 @@ const TambahJamaah = () => {
             </div>
           </div> */}
 
-          {error && <div className="tj-alert tj-alert-error">❌ {error}</div>}
+          {error && (
+            <div className="tj-alert tj-alert-error" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+              <LuCircleX size={16} strokeWidth={2.2} style={{ flexShrink: 0 }} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
 
           <div className="tj-footer">
             <button type="button" className="tj-btn-cancel" onClick={() => navigate("/admin/pendaftaran")} disabled={submitting}>
@@ -549,7 +590,12 @@ const TambahJamaah = () => {
             <button type="submit" className="tj-btn-submit" disabled={submitting}>
               {submitting
                 ? <><div className="tj-mini-spin tj-mini-spin-w" />Menyimpan...</>
-                : <>✅ Daftarkan {jamaahList.length > 1 ? `${jamaahList.length} Jamaah` : "Jamaah"}</>}
+                : (
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                    <LuCircleCheck size={16} strokeWidth={2.2} aria-hidden="true" />
+                    <span>Daftarkan {jamaahList.length > 1 ? `${jamaahList.length} Jamaah` : "Jamaah"}</span>
+                  </span>
+                )}
             </button>
           </div>
         </form>
@@ -557,7 +603,9 @@ const TambahJamaah = () => {
         {/* Sidebar */}
         <div className="tj-sidebar">
           <div className="tj-info-card">
-            <div className="tj-info-icon">ℹ️</div>
+            <div className="tj-info-icon" style={{ color: "#1a6b43" }}>
+              <LuInfo size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
             <div className="tj-info-title">Informasi</div>
             <ul className="tj-info-list">
               <li>Satu invoice untuk semua jamaah yang didaftarkan sekaligus.</li>

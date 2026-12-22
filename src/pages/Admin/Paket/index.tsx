@@ -1,6 +1,22 @@
 import { useEffect, useState, useCallback, useRef, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { LuEye, LuPencil, LuPlus, LuRefreshCw, LuX } from "react-icons/lu";
+import {
+  LuBuilding2,
+  LuCheck,
+  LuCircleCheck,
+  LuCircleDot,
+  LuCircleX,
+  LuClock,
+  LuEye,
+  LuPackage,
+  LuPencil,
+  LuPlus,
+  LuRefreshCw,
+  LuStar,
+  LuTrash2,
+  LuUsers,
+  LuX,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { AdminPagination } from "../../../components/Pagination";
@@ -270,7 +286,10 @@ export const FasilitasPanel = ({
         </div>
         <div className="fasilitas-panel-body">
           <form className="fasilitas-add-form" onSubmit={handleAdd} noValidate>
-            <div className="fasilitas-add-title">➕ Tambah Fasilitas</div>
+            <div className="fasilitas-add-title" style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <LuPlus size={15} strokeWidth={2.4} style={{ color: "#1a6b43" }} aria-hidden="true" />
+              <span>Tambah Fasilitas</span>
+            </div>
             <div className="form-field">
               <input className="form-input" type="text" placeholder="Nama fasilitas (cth. Koper Besar)"
                 value={nama} onChange={(e) => setNama(e.target.value)} disabled={adding} />
@@ -299,7 +318,9 @@ export const FasilitasPanel = ({
                 <div className="fasilitas-list-item fas-with-foto" key={f.id}>
                   <div className="fasilitas-item-header">
                     <div className="fasilitas-item-info">
-                      <div className="fasilitas-check-icon">✓</div>
+                      <div className="fasilitas-check-icon">
+                        <LuCheck size={12} strokeWidth={2.6} aria-hidden="true" />
+                      </div>
                       <div>
                         <div className="fasilitas-item-name">{f.nama_fasilitas}</div>
                         {f.deskripsi && <div className="fasilitas-item-desc">{f.deskripsi}</div>}
@@ -326,7 +347,9 @@ export const FasilitasPanel = ({
                           <div key={ff.id} className="fas-foto-thumb">
                             <img src={ff.url} alt="Foto" onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK; }} />
                             <button type="button" className="fas-foto-del" disabled={deletingFoto === ff.id}
-                              onClick={() => handleDeleteFoto(f.id, ff.id)} title="Hapus foto">✕</button>
+                              onClick={() => handleDeleteFoto(f.id, ff.id)} title="Hapus foto" aria-label="Hapus foto">
+                              <LuX size={11} strokeWidth={2.5} aria-hidden="true" />
+                            </button>
                           </div>
                         ))}
                       </div>
@@ -815,8 +838,18 @@ const PaketDrawer = ({
     <div className="drawer-overlay" onClick={(e) => e.target === e.currentTarget && !submitting && onClose()}>
       <div className="drawer-panel">
         <div className="drawer-header">
-          <div className="drawer-title">
-            {isEdit ? "✏️ Edit Paket" : "➕ Tambah Paket Baru"}
+          <div className="drawer-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+            {isEdit ? (
+              <>
+                <LuPencil size={16} strokeWidth={2.2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Edit Paket</span>
+              </>
+            ) : (
+              <>
+                <LuPlus size={17} strokeWidth={2.4} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                <span>Tambah Paket Baru</span>
+              </>
+            )}
           </div>
           <button className="drawer-close" onClick={onClose} disabled={submitting} aria-label="Tutup">
             <LuX size={15} />
@@ -845,13 +878,22 @@ const PaketDrawer = ({
                         alt="Foto"
                         onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK; }}
                       />
-                      {f.is_utama && <span className="foto-utama-badge">★ Utama</span>}
+                      {f.is_utama && (
+                        <span className="foto-utama-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
+                          <LuStar size={10} fill="currentColor" aria-hidden="true" />
+                          <span>Utama</span>
+                        </span>
+                      )}
                       {f.is_legacy && <span className="foto-new-badge" style={{ background: "rgba(100,116,139,0.85)" }}>Cover</span>}
                       <div className="multi-foto-actions">
                         {!f.is_utama && f.id && !f.is_legacy && (
-                          <button type="button" className="foto-act-btn foto-act-utama" onClick={() => setDbFotoUtama(f)} title="Jadikan utama">★</button>
+                          <button type="button" className="foto-act-btn foto-act-utama" onClick={() => setDbFotoUtama(f)} title="Jadikan utama" aria-label="Jadikan utama">
+                            <LuStar size={12} fill="currentColor" aria-hidden="true" />
+                          </button>
                         )}
-                        <button type="button" className="foto-act-btn foto-act-del" onClick={() => deleteDbFoto(f, idx)} title="Hapus foto">🗑</button>
+                        <button type="button" className="foto-act-btn foto-act-del" onClick={() => deleteDbFoto(f, idx)} title="Hapus foto" aria-label="Hapus foto">
+                          <LuTrash2 size={12} aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -863,13 +905,22 @@ const PaketDrawer = ({
                   {newFotos.map((nf, idx) => (
                     <div key={idx} className={`multi-foto-item ${nf.isUtama ? 'foto-utama' : ''} foto-new`}>
                       <img src={nf.preview} alt="Preview" />
-                      {nf.isUtama && <span className="foto-utama-badge">★ Utama</span>}
+                      {nf.isUtama && (
+                        <span className="foto-utama-badge" style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
+                          <LuStar size={10} fill="currentColor" aria-hidden="true" />
+                          <span>Utama</span>
+                        </span>
+                      )}
                       <span className="foto-new-badge">Baru</span>
                       <div className="multi-foto-actions">
                         {!nf.isUtama && (
-                          <button type="button" className="foto-act-btn foto-act-utama" onClick={() => setNewFotoUtama(idx)} title="Jadikan utama">★</button>
+                          <button type="button" className="foto-act-btn foto-act-utama" onClick={() => setNewFotoUtama(idx)} title="Jadikan utama" aria-label="Jadikan utama">
+                            <LuStar size={12} fill="currentColor" aria-hidden="true" />
+                          </button>
                         )}
-                        <button type="button" className="foto-act-btn foto-act-del" onClick={() => removeNewFoto(idx)} title="Hapus">🗑</button>
+                        <button type="button" className="foto-act-btn foto-act-del" onClick={() => removeNewFoto(idx)} title="Hapus" aria-label="Hapus">
+                          <LuTrash2 size={12} aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -1057,8 +1108,9 @@ const PaketDrawer = ({
                             disabled={submitting || fasLoading}
                             onClick={() => handleRemoveFasDraftFoto(idx)}
                             title="Hapus foto draft"
+                            aria-label="Hapus foto draft"
                           >
-                            ✕
+                            <LuX size={11} strokeWidth={2.5} aria-hidden="true" />
                           </button>
                         </div>
                       ))}
@@ -1106,7 +1158,9 @@ const PaketDrawer = ({
                         <div key={f.id} className="fasilitas-inline-item fas-with-foto">
                           <div className="fasilitas-item-header">
                             <div style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", flex: 1 }}>
-                              <div className="fasilitas-check-icon">✓</div>
+                              <div className="fasilitas-check-icon">
+                                <LuCheck size={12} strokeWidth={2.6} aria-hidden="true" />
+                              </div>
                               <div>
                                 <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b" }}>{f.nama_fasilitas}</div>
                                 {f.deskripsi && (
@@ -1144,8 +1198,9 @@ const PaketDrawer = ({
                                       disabled={deletingFasFoto === ff.id}
                                       onClick={() => handleDeleteFasFoto(f.id, ff.id)}
                                       title="Hapus foto"
+                                      aria-label="Hapus foto"
                                     >
-                                      ✕
+                                      <LuX size={11} strokeWidth={2.5} aria-hidden="true" />
                                     </button>
                                   </div>
                                 ))}
@@ -1193,7 +1248,9 @@ const PaketDrawer = ({
                       <div key={i} className="fasilitas-inline-item fas-with-foto">
                         <div className="fasilitas-item-header">
                           <div style={{ display: "flex", alignItems: "flex-start", gap: "0.6rem", flex: 1 }}>
-                            <div className="fasilitas-check-icon">✓</div>
+                            <div className="fasilitas-check-icon">
+                              <LuCheck size={12} strokeWidth={2.6} aria-hidden="true" />
+                            </div>
                             <div>
                               <div style={{ fontWeight: 600, fontSize: "0.85rem", color: "#1e293b" }}>{f.nama}</div>
                               {f.deskripsi && (
@@ -1427,13 +1484,15 @@ const AdminPaket = () => {
       {!loading && (
         <div className="paket-stats-row">
           {[
-            { icon: "✨", label: "Total Paket", value: stats.totalPaket || totalItems },
-            { icon: "👥", label: "Total Kuota", value: stats.totalKuota },
-            { icon: "✅", label: "Terisi", value: stats.totalTerisi },
-            { icon: "🟢", label: "Tersedia", value: Math.max(0, stats.totalKuota - stats.totalTerisi) },
+            { Icon: LuPackage, color: "#1a6b43", bg: "#f0fdf4", label: "Total Paket", value: stats.totalPaket || totalItems },
+            { Icon: LuUsers, color: "#059669", bg: "#ecfdf5", label: "Total Kuota", value: stats.totalKuota },
+            { Icon: LuCircleCheck, color: "#16a34a", bg: "#dcfce7", label: "Terisi", value: stats.totalTerisi },
+            { Icon: LuCircleDot, color: "#0284c7", bg: "#e0f2fe", label: "Tersedia", value: Math.max(0, stats.totalKuota - stats.totalTerisi) },
           ].map((s) => (
             <div className="paket-stat-card" key={s.label}>
-              <div className="paket-stat-icon">{s.icon}</div>
+              <div className="paket-stat-icon" style={{ background: s.bg, color: s.color, width: 42, height: 42, borderRadius: 11, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <s.Icon size={20} strokeWidth={2} aria-hidden="true" />
+              </div>
               <div>
                 <div className="paket-stat-value">{s.value}</div>
                 <div className="paket-stat-label">{s.label}</div>
@@ -1502,7 +1561,9 @@ const AdminPaket = () => {
               <tr>
                 <td colSpan={8}>
                   <div className="table-empty">
-                    <div className="table-empty-icon">📦</div>
+                    <div className="table-empty-icon">
+                      <LuPackage size={30} strokeWidth={1.75} aria-hidden="true" />
+                    </div>
                     <p>{search ? "Paket tidak ditemukan." : "Belum ada paket."}</p>
                   </div>
                 </td>
@@ -1523,7 +1584,9 @@ const AdminPaket = () => {
                             onError={(e) => { (e.target as HTMLImageElement).src = FALLBACK; }}
                           />
                         ) : (
-                          <div className="paket-foto-placeholder">🕌</div>
+                          <div className="paket-foto-placeholder">
+                            <LuBuilding2 size={18} strokeWidth={1.8} aria-hidden="true" />
+                          </div>
                         )}
                         <div className="paket-name-text">
                           <div className="paket-name">{p.NamaPaket}</div>
@@ -1556,19 +1619,21 @@ const AdminPaket = () => {
                     <td>
                       {p.IsActive && !p.IsFinished ? (
                         <span style={{
-                          display: "inline-flex", alignItems: "center", gap: 4,
+                          display: "inline-flex", alignItems: "center", gap: 5,
                           background: "#dcfce7", color: "#166534",
                           borderRadius: 20, padding: "3px 10px", fontSize: "0.78rem", fontWeight: 600,
                         }}>
-                          🟢 Aktif
+                          <LuCircleCheck size={12} strokeWidth={2.3} aria-hidden="true" />
+                          <span>Aktif</span>
                         </span>
                       ) : (
                         <span style={{
-                          display: "inline-flex", alignItems: "center", gap: 4,
+                          display: "inline-flex", alignItems: "center", gap: 5,
                           background: "#fee2e2", color: "#991b1b",
                           borderRadius: 20, padding: "3px 10px", fontSize: "0.78rem", fontWeight: 600,
                         }}>
-                          🔴 Tidak Aktif
+                          <LuCircleX size={12} strokeWidth={2.3} aria-hidden="true" />
+                          <span>Tidak Aktif</span>
                         </span>
                       )}
                     </td>
@@ -1576,27 +1641,30 @@ const AdminPaket = () => {
                     <td>
                       {(p.status_perjalanan ?? (p.IsFinished ? "Selesai" : "Berjalan")) === "Selesai" ? (
                         <span style={{
-                          display: "inline-flex", alignItems: "center", gap: 4,
+                          display: "inline-flex", alignItems: "center", gap: 5,
                           background: "#f1f5f9", color: "#475569",
                           borderRadius: 20, padding: "3px 10px", fontSize: "0.78rem", fontWeight: 600,
                         }}>
-                          ⚫ Selesai
+                          <LuCheck size={12} strokeWidth={2.4} aria-hidden="true" />
+                          <span>Selesai</span>
                         </span>
                       ) : p.status_perjalanan === "Belum Berangkat" ? (
                         <span style={{
-                          display: "inline-flex", alignItems: "center", gap: 4,
+                          display: "inline-flex", alignItems: "center", gap: 5,
                           background: "#dbeafe", color: "#1e40af",
                           borderRadius: 20, padding: "3px 10px", fontSize: "0.78rem", fontWeight: 600,
                         }}>
-                          🔵 Belum Berangkat
+                          <LuClock size={12} strokeWidth={2.2} aria-hidden="true" />
+                          <span>Belum Berangkat</span>
                         </span>
                       ) : (
                         <span style={{
-                          display: "inline-flex", alignItems: "center", gap: 4,
+                          display: "inline-flex", alignItems: "center", gap: 5,
                           background: "#dcfce7", color: "#166534",
                           borderRadius: 20, padding: "3px 10px", fontSize: "0.78rem", fontWeight: 600,
                         }}>
-                          🟢 Berjalan
+                          <LuCircleDot size={12} strokeWidth={2.3} aria-hidden="true" />
+                          <span>Berjalan</span>
                         </span>
                       )}
                     </td>

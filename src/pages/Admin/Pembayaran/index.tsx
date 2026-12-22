@@ -1,5 +1,19 @@
 import { useEffect, useState, useCallback } from "react";
-import { LuEye, LuCheck, LuX, LuRefreshCw, LuTrash2, LuSearch } from "react-icons/lu";
+import {
+  LuBuilding2,
+  LuCheck,
+  LuCircleCheck,
+  LuCreditCard,
+  LuEye,
+  LuHourglass,
+  LuPaperclip,
+  LuRefreshCw,
+  LuSearch,
+  LuTrash2,
+  LuTriangleAlert,
+  LuUsers,
+  LuX,
+} from "react-icons/lu";
 import axios from "axios";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
@@ -15,6 +29,8 @@ interface PembayaranItem {
   jumlah: number;
   status: string;
   tanggal_pembayaran: string;
+  bank_tujuan?: string;
+  metode_label?: string;
 }
 
 interface DetailDataType {
@@ -23,7 +39,20 @@ interface DetailDataType {
   paket?: string;
   nomorInvoice?: string;
   jamaah: { nama: string; nik: string }[];
+  bank?: string;
 }
+
+const formatBankName = (bRaw?: string, mRaw?: string, mLabel?: string) => {
+  const m = (mRaw || "transfer").toLowerCase();
+  if (m === "tunai") return "Tunai (Kantor)";
+  const b = (bRaw || "").toUpperCase();
+  if (b === "MANDIRI") return "Bank Mandiri";
+  if (b === "BSI") return "Bank BSI";
+  if (b === "BCA") return "Bank BCA";
+  if (b) return `Bank ${b}`;
+  if (mLabel) return mLabel;
+  return "-";
+};
 
 const fmtRupiah = (n: number) => "Rp " + n.toLocaleString("id-ID");
 const fmtDate = (d: string) =>
@@ -105,12 +134,17 @@ const AdminPembayaran = () => {
         (p?.Invoice?.NamaPaket as string) ||
         "-";
 
+      const bankRaw = (p?.BankTujuan ?? p?.bank_tujuan ?? "") as string;
+      const metodeRaw = (p?.MetodePembayaran ?? p?.metode_pembayaran ?? "") as string;
+      const metodeLabel = (p?.MetodeLabel ?? p?.metode_label ?? "") as string;
+
       setDetailData({
         bukti:        p?.BuktiPembayaran ?? p?.bukti_pembayaran,
         jumlah:       p?.Jumlah ?? p?.jumlah,
         paket,
         nomorInvoice: p?.Invoice?.NomorInvoice ?? "-",
         jamaah:       jamaahList,
+        bank:         formatBankName(bankRaw, metodeRaw, metodeLabel),
       });
     } catch {
       setDetailData({ jamaah: [] });
@@ -173,14 +207,18 @@ const AdminPembayaran = () => {
       {!loading && (
         <div className="verify-stats">
           <div className="verify-stat-card">
-            <div className="verify-stat-icon">⏳</div>
+            <div className="verify-stat-icon verify-stat-amber">
+              <LuHourglass size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
             <div>
               <div className="verify-stat-val">{totalPending}</div>
               <div className="verify-stat-label">Menunggu Verifikasi</div>
             </div>
           </div>
           <div className="verify-stat-card">
-            <div className="verify-stat-icon">💰</div>
+            <div className="verify-stat-icon verify-stat-green">
+              <LuCreditCard size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
             <div>
               <div className="verify-stat-val">
                 {fmtRupiah(list.reduce((s, p) => s + (p.jumlah ?? 0), 0))}
@@ -252,7 +290,9 @@ const AdminPembayaran = () => {
               <tr>
                 <td colSpan={5}>
                   <div className="verify-empty">
-                    <div>✅</div>
+                    <div className="verify-empty-icon-wrap">
+                      <LuCircleCheck size={28} strokeWidth={1.85} aria-hidden="true" />
+                    </div>
                     <p>Tidak ada pembayaran yang perlu diverifikasi.</p>
                   </div>
                 </td>
@@ -273,6 +313,11 @@ const AdminPembayaran = () => {
                   </td>
                   <td>
                     <span className="jumlah-text">{fmtRupiah(p.jumlah)}</span>
+                    {(p.metode_label || p.bank_tujuan) && (
+                      <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "2px", fontWeight: 500 }}>
+                        {p.metode_label || (p.bank_tujuan ? `Bank ${p.bank_tujuan}` : "")}
+                      </div>
+                    )}
                   </td>
                   <td>
                     <span className="date-text">{fmtDate(p.tanggal_pembayaran)}</span>
@@ -308,7 +353,19 @@ const AdminPembayaran = () => {
         >
           <div className="verify-modal">
             <div className="verify-modal-header">
-              <div className="verify-modal-title">{rejectMode ? "✕ Tolak Pembayaran" : "🔍 Tinjau Pembayaran"}</div>
+              <div className="verify-modal-title" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                {rejectMode ? (
+                  <>
+                    <LuX size={16} strokeWidth={2.2} style={{ color: "#dc2626" }} aria-hidden="true" />
+                    <span>Tolak Pembayaran</span>
+                  </>
+                ) : (
+                  <>
+                    <LuSearch size={16} strokeWidth={2} style={{ color: "#1a6b43" }} aria-hidden="true" />
+                    <span>Tinjau Pembayaran</span>
+                  </>
+                )}
+              </div>
               <button
                 className="verify-modal-close"
                 onClick={closeModal}
@@ -339,14 +396,23 @@ const AdminPembayaran = () => {
                       <div className="verify-detail-val">{detailData.paket ?? "-"}</div>
                     </div>
                     <div className="verify-detail-item">
+                      <div className="verify-detail-label">Bank Transfer</div>
+                      <div className="verify-detail-val" style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontWeight: 700, color: "#1e293b" }}>
+                        <LuBuilding2 size={15} strokeWidth={2} style={{ color: "#1a6b43", flexShrink: 0 }} aria-hidden="true" />
+                        <span>{detailData.bank ?? "-"}</span>
+                      </div>
+                    </div>
+                    <div className="verify-detail-item">
                       <div className="verify-detail-label">Jumlah Jamaah</div>
                       <div className="verify-detail-val">
                         <span style={{
+                          display: "inline-flex", alignItems: "center", gap: "0.35rem",
                           background: "#f0fdf4", color: "#1a6b43",
                           padding: "2px 10px", borderRadius: 999,
                           fontSize: "0.85rem", fontWeight: 700,
                         }}>
-                          👥 {detailData.jamaah.length} Orang
+                          <LuUsers size={13} strokeWidth={2.2} aria-hidden="true" />
+                          <span>{detailData.jamaah.length} Orang</span>
                         </span>
                       </div>
                     </div>
@@ -410,13 +476,15 @@ const AdminPembayaran = () => {
                           onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                         />
                       </a>
-                      <a href={detailData.bukti} target="_blank" rel="noreferrer" className="verify-bukti-link">
-                        📎 Buka file bukti
+                      <a href={detailData.bukti} target="_blank" rel="noreferrer" className="verify-bukti-link" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <LuPaperclip size={14} strokeWidth={2} aria-hidden="true" />
+                        <span>Buka file bukti</span>
                       </a>
                     </div>
                   ) : (
-                    <div className="verify-no-bukti">
-                      ⚠️ Bukti pembayaran belum diupload oleh jamaah.
+                    <div className="verify-no-bukti" style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+                      <LuTriangleAlert size={16} strokeWidth={2} style={{ flexShrink: 0 }} aria-hidden="true" />
+                      <span>Bukti pembayaran belum diupload oleh jamaah.</span>
                     </div>
                   )}
 

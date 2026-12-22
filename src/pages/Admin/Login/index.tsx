@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { LuClipboardList, LuCreditCard, LuShieldCheck, LuUsers } from "react-icons/lu";
 import { useAuth } from "../../../context/AuthContext";
-import bonitaLogo from "../../../assets/logo-bonita.jpg";
+import bonitaLogo from "../../../assets/logo-bonita-official.jpg";
 import kaabaBg from "../../../assets/kaaba-login-bg.jpg";
 import "./Login.css";
 
@@ -92,13 +93,15 @@ const AdminLogin = () => {
         <div className="login-left-footer">
           <div className="login-feature-list">
             {[
-              { icon: "📋", text: "Manajemen paket & fasilitas" },
-              { icon: "👥", text: "Kelola data jamaah & pendaftaran" },
-              { icon: "💳", text: "Verifikasi pembayaran" },
-              { icon: "🛡️", text: "Manager: verifikasi & pengesahan akhir" },
+              { Icon: LuClipboardList, text: "Manajemen paket & fasilitas" },
+              { Icon: LuUsers, text: "Kelola data jamaah & pendaftaran" },
+              { Icon: LuCreditCard, text: "Verifikasi pembayaran" },
+              { Icon: LuShieldCheck, text: "Manager: verifikasi & pengesahan akhir" },
             ].map((f, i) => (
               <div className="login-feature-item" key={i}>
-                <div className="login-feature-dot">{f.icon}</div>
+                <div className="login-feature-dot">
+                  <f.Icon size={15} strokeWidth={2} aria-hidden="true" />
+                </div>
                 <span>{f.text}</span>
               </div>
             ))}
